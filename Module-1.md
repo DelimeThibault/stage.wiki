@@ -19,3 +19,19 @@ curl -H "Content-Type: application/json" -XGET '127.0.0.1:9200/shakespeare/_sear
 ```  
 
 
+# Vidéo Quiz 
+
+1) Le schéma pour les documents sont définis par : L'index
+
+2) What purpose do inverted indices serve ? 
+
+They quickly map search terms to documents
+
+3) An index configured for 5 primary shards and 3 replicas would have how many shards in total ?
+
+20
+
+4) Elasticsearch is built only for full-text search of documents
+
+False
+
