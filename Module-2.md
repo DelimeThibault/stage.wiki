@@ -215,4 +215,24 @@ curl -XGET 127.0.0.1:9200/movies/_search?pretty
 }
 ```
 
+# Vidéo 5 :  Inserting Many Movies
+
+Télécharger le fichier avec les documents (ici des films) :
+
+`wget http://media.sundog-soft.com/es8/movies.json`  
+
+L'ajouter à notre index :  
+
+`curl -XPUT 127.0.0.1:9200/_bulk?pretty --data-binary @movies.json`  
+
+On peut voir les différents films dans l'index à présent :  
+
+`curl -XGET 127.0.0.1:9200/movies/_search?pretty`
+
+# Vidéo 6 : Updating Data
+
+
+
+
+
 
