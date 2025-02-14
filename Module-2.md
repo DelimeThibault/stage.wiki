@@ -109,15 +109,6 @@ Prend en compte les mots vides spécifiques à la langue et applique la racinisa
 
 # Vidéo 4 : Import a single Movie through JavaScript Object 
 
-```
-curl -XPUT 127.0.0.1:9200/movies/_doc/109487 -d ' {
-    "genre" :
-        ["IMAX", "Sci-Fi"],
-        "title" : "Interstellar",
-        "year" : 2014
-}'
-```
-
 A partir de la connexion SSH, créer un dossier bin dans `/home/student` et créer/modifier le fichier `curl`.
 
 ```
@@ -126,14 +117,102 @@ cd bin
 nano curl
 ```  
 
-Dans le fichier curl :  
+Dans le fichier curl (qui est un script) on ajoute l'en-tête pour ne pas devoir l'ajouter à chaque fois.:  
 
 ```
 #!/bin/bash
 /usr/bin/curl -H "Content-Type: application/json" "$@"
 ```
 
-Donner les permissions : `chmod a+x curl`
+Donner les permissions : `chmod a+x curl`  
+Aller dans la racine : `cd ~`  
+Mettre à jour le profile : `source .profile`  
+Vérifier : `which curl`
 
+Pour mapper une table de film par exemple :  
+```
+curl -XPUT 127.0.0.1:9200/movies -d ' 
+{
+    "mappings" : {
+        "properties": {
+            "year": {
+                "type": "date"
+            }
+        }
+    }
+}'
+```  
+
+Et on a comme retour :  
+`{"acknowledged":true,"shards_acknowledged":true,"index":"movies"}`
+
+Pour afficher le mapping :  
+```
+curl -XGET 127.0.0.1:9200/movies/_mapping
+
+{"movies":{"mappings":{"properties":{"year":{"type":"date"}}}}}
+```
+Pour mettre un film dans le ??
+```
+curl -XPUT 127.0.0.1:9200/movies/_doc/109487?pretty -d ' 
+{
+    "genre" :
+        ["IMAX", "Sci-Fi"],
+        "title" : "Interstellar",
+        "year" : 2014
+}'
+```
+```
+{
+  "_index" : "movies",
+  "_id" : "109487",
+  "_version" : 1,
+  "result" : "created",
+  "_shards" : {
+    "total" : 2,
+    "successful" : 1,
+    "failed" : 0
+  },
+  "_seq_no" : 0,
+  "_primary_term" : 1
+}
+```  
+Pour avoir les films qui sont dans la database : 
+
+```
+curl -XGET 127.0.0.1:9200/movies/_search?pretty
+{
+  "took" : 2,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 1,
+      "relation" : "eq"
+    },
+    "max_score" : 1.0,
+    "hits" : [
+      {
+        "_index" : "movies",
+        "_id" : "109487",
+        "_score" : 1.0,
+        "_source" : {
+          "genre" : [
+            "IMAX",
+            "Sci-Fi"
+          ],
+          "title" : "Interstellar",
+          "year" : 2014
+        }
+      }
+    ]
+  }
+}
+```
 
 
