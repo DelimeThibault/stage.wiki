@@ -1,4 +1,4 @@
-# Vidéo 1 
+# Vidéo 1 : Connecting to your Cluster
 
 ##  Connexion SSH 
 
@@ -29,5 +29,56 @@ Activer : `sudo systemctl enable ssh`
 4) Pour se connecter en SSH sur mac 
 
 `ssh student@127.0.0.1 -p 22`
+
+# Vidéo 3 : Analysers
+
+Un mapping est une définition de schéma. En voici un exemple :
+
+```
+curl -XPUT 127.0.0.1:9200/movies -d ' {
+    "mappings" : {
+        "properties" : { 
+            "year" : {" type" : "date"}
+        }
+    }
+}'
+```
+
+Common Mappings : 
+
+```
+# Field types
+# String, byte, shrt, int, ...
+
+"properties": {
+    "user_id" : {
+        "type" :
+            "long"
+    }
+}
+
+# Field index 
+# Do you want this field indexed for full-text search ?
+# Analyzed / Not_analyzed / no
+
+"properties": {
+    "genre" : {
+        "index" :
+            "not_analyzed"
+    }
+}
+
+# Field Analyzer
+# Define your tokenizer and token filter.
+# Standard / Whitespace / simple / english etc.
+
+"properties": {
+    "description" : {
+        "analyzer" :
+            "english"
+    }
+}
+```
+
 
 
