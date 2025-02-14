@@ -80,5 +80,30 @@ Common Mappings :
 }
 ```
 
+### En savoir plus sur les analyseurs
 
+- Filtres de caractères  
+Suppriment l'encodage HTML, convertissent & en et.
+
+- Tokeniseur  
+Divise les chaînes de caractères en fonction des espaces, de la ponctuation ou des caractères non alphabétiques.
+
+- Filtre de jetons  
+Applique des transformations comme la mise en minuscules, la racinisation (stemming), la gestion des synonymes et la suppression des mots vides (stopwords). 
+
+
+### Choix des analyseurs
+
+- Standard  
+Sépare aux limites des mots, supprime la ponctuation, met en minuscules. Bon choix si la langue est inconnue.
+
+- Simple  
+Sépare sur tout ce qui n'est pas une lettre et met en minuscules.
+
+- Whitespace  
+Sépare uniquement sur les espaces, mais ne met pas en minuscules.
+
+- Langue (ex : anglais)  
+Prend en compte les mots vides spécifiques à la langue et applique la racinisation (stemming).  
+(La racinisation est une méthode rapide pour réduire un mot à sa racine en supprimant les suffixes et préfixes. ex : étudiant : racine : étudi).
 
