@@ -107,3 +107,33 @@ Sépare uniquement sur les espaces, mais ne met pas en minuscules.
 Prend en compte les mots vides spécifiques à la langue et applique la racinisation (stemming).  
 (La racinisation est une méthode rapide pour réduire un mot à sa racine en supprimant les suffixes et préfixes. ex : étudiant : racine : étudi).
 
+# Vidéo 4 : Import a single Movie through JavaScript Object 
+
+```
+curl -XPUT 127.0.0.1:9200/movies/_doc/109487 -d ' {
+    "genre" :
+        ["IMAX", "Sci-Fi"],
+        "title" : "Interstellar",
+        "year" : 2014
+}'
+```
+
+A partir de la connexion SSH, créer un dossier bin dans `/home/student` et créer/modifier le fichier `curl`.
+
+```
+mkdir bin
+cd bin
+nano curl
+```  
+
+Dans le fichier curl :  
+
+```
+#!/bin/bash
+/usr/bin/curl -H "Content-Type: application/json" "$@"
+```
+
+Donner les permissions : `chmod a+x curl`
+
+
+
