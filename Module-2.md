@@ -231,8 +231,27 @@ On peut voir les différents films dans l'index à présent :
 
 # Vidéo 6 : Updating Data
 
+Pour modifier un document dans l'index, il faut rajouter un document en entier et il sera modifier avec ces nouvelles valeurs. (=> avec un `-XPUT`)  
+On pourra voir que la version du document sera incrémenté.  
 
+On peut également **modifier** un document à proprement dit.  
 
+```
+curl -XPOST 127.0.0.1:9200/movies/_update/109487 -d '
+{
+    "doc": {
+        "title": "Interstellar"
+    }
+}'
+```
+
+Et on peut voir avec `curl -XGET 127.0.0.1:9200/movies/_doc/109487?pretty`  
+
+# Vidéo 7 : Deleting data
+
+Pour voir un document avec un mot clé que l'on souhaite (ici "Dark"), `curl -XGET '127.0.0.1:9200/movies/_search?q=Dark&pretty'`  
+_(avec '' pour mettre le mot clé + le pretty)._  
+Prendre l'ID et supprimer le document : `curl -XDELETE 127.0.0.1:9200/movies/_doc/58559?pretty`
 
 
 
