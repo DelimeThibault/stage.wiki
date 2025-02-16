@@ -241,8 +241,7 @@ student@thib-VMware-Virtual-Platform:~$ curl -XGET "127.0.0.1:9200/movies/_doc/1
   }
 }
 ```
-**Gestion automatique des conflits**  > 
-Pour gérer automatiquement les conflits, vous pouvez utiliser le paramètre `retry_on_conflict` lors d'une mise à jour :
+**Gestion automatique des conflits**  > Pour gérer automatiquement les conflits, vous pouvez utiliser le paramètre `retry_on_conflict` lors d'une mise à jour :
 
 ```bash
 curl -XPOST "127.0.0.1:9200/movies/_update/109487?retry_on_conflict=5" -d ' 
@@ -518,7 +517,7 @@ Certaines modifications de paramètres de mapping ne peuvent être faites que su
 ```bash
 curl --request POST 'http://localhost:9200/microservice-logs/_close'
 ```
->Explication :
+>Explication :  
 Fermer l'index rend celui-ci temporairement indisponible pour les recherches et les indexations, mais permet de modifier certains paramètres, comme l'option ignore_malformed.
 
 ### Ignorer les Erreurs de Mapping
