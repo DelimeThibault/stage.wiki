@@ -1,257 +1,255 @@
 # Vidéo 1 : Connecting to your Cluster
+Connexion SSH  
 
-##  Connexion SSH 
+1. **Modification du fichier de configuration NAT**
+Dans `C:\ProgramData\VMware\vmnetnat.conf`, ajoutez sous `[incomingtcp]` :
 
-1) Dans le fichier `C:\ProgramData\VMware\vmnetnat.conf`  
-
-Il faut ajouter les règles en dessous de `[incomingtcp]`  
-
-```
+```bash
 22 = 192.168.227.128:22
 9200 = 192.168.227.128:9200
 5601 = 192.168.227.128:5601
 ```
+**Note : `127.0.0.1` peut fonctionner, mais j'ai utilisé l'IP réelle de ma VM.**
 
-`127.0.0.1` devrait marcher mais j'ai du mettre l'IP réel de ma VM.
-
-2) Redémarrer le service NAT
-
-```
+2. **Redémarrage du service NAT**
+```bash
 net stop
 net start
-``` 
+```
 
-3) Installer et activer ssh sur la VM
+3. **Installation et activation du serveur SSH sur la VM**
+```bash
+sudo apt-get install openssh-server
+sudo systemctl enable ssh
+```
 
-Installer : `sudo apt-get install openssh-server`  
-Activer : `sudo systemctl enable ssh`
-
-4) Pour se connecter en SSH sur mac 
-
-`ssh student@127.0.0.1 -p 22`
+4. **Connexion SSH depuis macOS**
+```bash
+ssh student@127.0.0.1 -p 22
+```
 
 # Vidéo 3 : Analysers
+Un mapping définit le schéma d'un index. Par exemple :
 
-Un mapping est une définition de schéma. En voici un exemple :
-
-```
-curl -XPUT 127.0.0.1:9200/movies -d ' {
-    "mappings" : {
-        "properties" : { 
-            "year" : {" type" : "date"}
-        }
+```bash
+curl -XPUT "127.0.0.1:9200/movies" -d ' 
+{
+  "mappings": {
+    "properties": {
+      "year": { "type": "date" }
     }
+  }
 }'
 ```
+### Exemples de Common Mappings
+* **Field Types**  
+Déclaration d'un champ numérique :
 
-Common Mappings : 
-
-```
-# Field types
-# String, byte, shrt, int, ...
-
+```json
 "properties": {
-    "user_id" : {
-        "type" :
-            "long"
-    }
-}
-
-# Field index 
-# Do you want this field indexed for full-text search ?
-# Analyzed / Not_analyzed / no
-
-"properties": {
-    "genre" : {
-        "index" :
-            "not_analyzed"
-    }
-}
-
-# Field Analyzer
-# Define your tokenizer and token filter.
-# Standard / Whitespace / simple / english etc.
-
-"properties": {
-    "description" : {
-        "analyzer" :
-            "english"
-    }
+  "user_id": { "type": "long" }
 }
 ```
+* **Indexation**  
+Spécifier si un champ est indexé pour la recherche :
 
-### En savoir plus sur les analyseurs
-
-- Filtres de caractères  
-Suppriment l'encodage HTML, convertissent & en et.
-
-- Tokeniseur  
-Divise les chaînes de caractères en fonction des espaces, de la ponctuation ou des caractères non alphabétiques.
-
-- Filtre de jetons  
-Applique des transformations comme la mise en minuscules, la racinisation (stemming), la gestion des synonymes et la suppression des mots vides (stopwords). 
-
-
-### Choix des analyseurs
-
-- Standard  
-Sépare aux limites des mots, supprime la ponctuation, met en minuscules. Bon choix si la langue est inconnue.
-
-- Simple  
-Sépare sur tout ce qui n'est pas une lettre et met en minuscules.
-
-- Whitespace  
-Sépare uniquement sur les espaces, mais ne met pas en minuscules.
-
-- Langue (ex : anglais)  
-Prend en compte les mots vides spécifiques à la langue et applique la racinisation (stemming).  
-(La racinisation est une méthode rapide pour réduire un mot à sa racine en supprimant les suffixes et préfixes. ex : étudiant : racine : étudi).
-
-# Vidéo 4 : Import a single Movie through JavaScript Object 
-
-A partir de la connexion SSH, créer un dossier bin dans `/home/student` et créer/modifier le fichier `curl`.
-
+```json
+"properties": {
+  "genre": { "index": "not_analyzed" }
+}
 ```
+* **Analyseur**  
+Définir un analyseur pour transformer le texte :
+
+```json
+"properties": {
+  "description": { "analyzer": "english" }
+}
+```
+### Concepts Clés sur les Analyseurs
+* **Filtres de caractères** : Nettoient le texte (ex. suppression de l'encodage HTML).  
+* **Tokeniseur** : Découpe la chaîne en tokens (mots) selon des séparateurs (espaces, ponctuation).  
+* **Filtre de jetons** : Transforme les tokens (minuscule, racinisation, synonymes, stopwords).
+### Choix des Analyseurs
+* **Standard** : Sépare selon les limites de mots, retire la ponctuation et met en minuscules.
+* **Simple** : Sépare sur tout ce qui n'est pas une lettre et met en minuscules.
+* **Whitespace** : Sépare uniquement sur les espaces, sans transformation.
+* **Langue** (ex. anglais) : Applique des traitements spécifiques à la langue (mots vides, racinisation).
+
+# Vidéo 4 : Import a Single Movie through JavaScript Object
+
+Après vous être connecté en SSH, procédez comme suit :
+
+1. **Créez un dossier bin dans `/home/student` et éditez le script curl :**
+
+```bash
 mkdir bin
 cd bin
 nano curl
-```  
-
-Dans le fichier curl (qui est un script) on ajoute l'en-tête pour ne pas devoir l'ajouter à chaque fois.:  
-
 ```
+
+2. **Dans le fichier curl, ajoutez :**
+
+```bash
 #!/bin/bash
 /usr/bin/curl -H "Content-Type: application/json" "$@"
 ```
 
-Donner les permissions : `chmod a+x curl`  
-Aller dans la racine : `cd ~`  
-Mettre à jour le profile : `source .profile`  
-Vérifier : `which curl`
-
-Pour mapper une table de film par exemple :  
+3. **Rendez le script exécutable :**
+```bash
+chmod a+x curl
 ```
-curl -XPUT 127.0.0.1:9200/movies -d ' 
-{
-    "mappings" : {
-        "properties": {
-            "year": {
-                "type": "date"
-            }
-        }
-    }
-}'
-```  
+4. **Rechargez le profil et vérifiez :**
+```bash
+cd ~
+source .profile
+which curl
+```
+5. **Création d'un mapping pour l'index "movies" :**
 
-Et on a comme retour :  
+```bash
+curl -XPUT "127.0.0.1:9200/movies" -d ' 
+{
+  "mappings": {
+    "properties": {
+      "year": { "type": "date" }
+    }
+  }
+}'
+```
+Retour attendu :  
 `{"acknowledged":true,"shards_acknowledged":true,"index":"movies"}`
 
-Pour afficher le mapping :  
-```
-curl -XGET 127.0.0.1:9200/movies/_mapping
+6. **Afficher le mapping :**
 
-{"movies":{"mappings":{"properties":{"year":{"type":"date"}}}}}
+```bash
+curl -XGET "127.0.0.1:9200/movies/_mapping"
 ```
-Pour mettre un film dans le ??
-```
-curl -XPUT 127.0.0.1:9200/movies/_doc/109487?pretty -d ' 
+
+Retour attendu :  
+`{"movies":{"mappings":{"properties":{"year":{"type":"date"}}}}}`
+
+7. **Insertion d'un film :**
+```bash
+curl -XPUT "127.0.0.1:9200/movies/_doc/109487?pretty" -d ' 
 {
-    "genre" :
-        ["IMAX", "Sci-Fi"],
-        "title" : "Interstellar",
-        "year" : 2014
+  "genre": ["IMAX", "Sci-Fi"],
+  "title": "Interstellar",
+  "year": 2014
 }'
 ```
+
+Retour attendu :  
+```json
+{
+  "_index": "movies",
+  "_id": "109487",
+  "_version": 1,
+  "result": "created",
+  "_shards": { "total": 2, "successful": 1, "failed": 0 },
+  "_seq_no": 0,
+  "_primary_term": 1
+}
 ```
+
+# Vidéo 5 : Inserting Many Movies
+
+1. **Téléchargement du fichier JSON :**
+```bash
+wget http://media.sundog-soft.com/es8/movies.json
+```
+
+2. **Insertion en masse dans l'index :**
+```bash
+curl -XPUT "127.0.0.1:9200/_bulk?pretty" --data-binary @movies.json
+```
+
+3. **Vérification des films insérés :**
+```bash
+curl -XGET "127.0.0.1:9200/movies/_search?pretty"
+```
+# Vidéo 6 : Updating Data
+
+Pour modifier un document, vous pouvez :
+
+1. **Mettre à jour le document en entier (PUT) :**
+Cette méthode écrase le document et incrémente sa version.
+
+2. **Modifier partiellement le document (UPDATE) :**
+```bash
+curl -XPOST "127.0.0.1:9200/movies/_update/109487" -d ' 
+{
+  "doc": {
+    "title": "Interstellar"
+  }
+}'
+```
+
+Vérifiez ensuite la mise à jour :
+```bash
+curl -XGET "127.0.0.1:9200/movies/_doc/109487?pretty"
+```
+# Vidéo 7 : Deleting Data
+
+1. **Recherche d'un film par mot-clé (exemple : "Dark") :**
+```bash
+curl -XGET '127.0.0.1:9200/movies/_search?q=Dark&pretty'
+```
+
+2. **Suppression du document (en utilisant l'ID récupéré) :**
+```bash
+curl -XDELETE "127.0.0.1:9200/movies/_doc/58559?pretty"
+```
+
+# Vidéo 9 : Dealing with Concurrency
+
+### Concurrence dans Elasticsearch
+ 
+Elasticsearch utilise un contrôle de concurrence optimiste pour éviter que deux opérations concurrentes n'écrasent l'une l'autre. Chaque document possède des champs de version (_seq_no et _primary_term) qui garantissent que les mises à jour ne s'appliquent que si le document est dans l'état attendu. En cas de désaccord (par exemple, si le _primary_term ne correspond pas).
+
+### Exemples :
+**Mise à jour avec contrôle de version**  
+La commande suivante met à jour le document uniquement si le _seq_no vaut 6 et le _primary_term vaut 1 :
+
+```bash
+curl -XPUT "127.0.0.1:9200/movies/_doc/109487?if_seq_no=6&if_primary_term=1" -d '
+{
+  "genre" : ["IMAX", "Sci-Fi"],
+  "title" : "Interstellar foo",
+  "year" : 2014
+}'
+```
+**Consultation des valeurs de _seq_no et _primary_term**  
+Après une mise à jour, vous pouvez vérifier ces valeurs avec :
+
+```bash
+student@thib-VMware-Virtual-Platform:~$ curl -XGET "127.0.0.1:9200/movies/_doc/109487?pretty"
 {
   "_index" : "movies",
   "_id" : "109487",
-  "_version" : 1,
-  "result" : "created",
-  "_shards" : {
-    "total" : 2,
-    "successful" : 1,
-    "failed" : 0
-  },
-  "_seq_no" : 0,
-  "_primary_term" : 1
-}
-```  
-Pour avoir les films qui sont dans la database : 
-
-```
-curl -XGET 127.0.0.1:9200/movies/_search?pretty
-{
-  "took" : 2,
-  "timed_out" : false,
-  "_shards" : {
-    "total" : 1,
-    "successful" : 1,
-    "skipped" : 0,
-    "failed" : 0
-  },
-  "hits" : {
-    "total" : {
-      "value" : 1,
-      "relation" : "eq"
-    },
-    "max_score" : 1.0,
-    "hits" : [
-      {
-        "_index" : "movies",
-        "_id" : "109487",
-        "_score" : 1.0,
-        "_source" : {
-          "genre" : [
-            "IMAX",
-            "Sci-Fi"
-          ],
-          "title" : "Interstellar",
-          "year" : 2014
-        }
-      }
-    ]
+  "_version" : 6,
+  "_seq_no" : 10,
+  "_primary_term" : 5,
+  "found" : true,
+  "_source" : {
+    "genre" : [
+      "IMAX",
+      "Sci-Fi"
+    ],
+    "title" : "Interstellar test",
+    "year" : 2014
   }
 }
 ```
+**Gestion automatique des conflits**  > 
+Pour gérer automatiquement les conflits, vous pouvez utiliser le paramètre retry_on_conflict lors d'une mise à jour :
 
-# Vidéo 5 :  Inserting Many Movies
-
-Télécharger le fichier avec les documents (ici des films) :
-
-`wget http://media.sundog-soft.com/es8/movies.json`  
-
-L'ajouter à notre index :  
-
-`curl -XPUT 127.0.0.1:9200/_bulk?pretty --data-binary @movies.json`  
-
-On peut voir les différents films dans l'index à présent :  
-
-`curl -XGET 127.0.0.1:9200/movies/_search?pretty`
-
-# Vidéo 6 : Updating Data
-
-Pour modifier un document dans l'index, il faut rajouter un document en entier et il sera modifier avec ces nouvelles valeurs. (=> avec un `-XPUT`)  
-On pourra voir que la version du document sera incrémenté.  
-
-On peut également **modifier** un document à proprement dit.  
-
-```
-curl -XPOST 127.0.0.1:9200/movies/_update/109487 -d '
+```bash
+curl -XPOST "127.0.0.1:9200/movies/_update/109487?retry_on_conflict=5" -d ' 
 {
     "doc": {
         "title": "Interstellar"
     }
 }'
 ```
-
-Et on peut voir avec `curl -XGET 127.0.0.1:9200/movies/_doc/109487?pretty`  
-
-# Vidéo 7 : Deleting data
-
-Pour voir un document avec un mot clé que l'on souhaite (ici "Dark"), `curl -XGET '127.0.0.1:9200/movies/_search?q=Dark&pretty'`  
-_(avec '' pour mettre le mot clé + le pretty)._  
-Prendre l'ID et supprimer le document : `curl -XDELETE 127.0.0.1:9200/movies/_doc/58559?pretty`
-
-
-
+Ici, Elasticsearch tentera jusqu'à 5 fois de réappliquer la mise à jour en cas de conflit.
