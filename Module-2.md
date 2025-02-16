@@ -46,6 +46,7 @@ curl -XPUT "127.0.0.1:9200/movies" -d '
 Déclaration d'un champ numérique :
 
 ```json
+Copier
 "properties": {
   "user_id": { "type": "long" }
 }
@@ -200,16 +201,15 @@ curl -XGET '127.0.0.1:9200/movies/_search?q=Dark&pretty'
 ```bash
 curl -XDELETE "127.0.0.1:9200/movies/_doc/58559?pretty"
 ```
-
 # Vidéo 9 : Dealing with Concurrency
 
 ### Concurrence dans Elasticsearch
  
-Elasticsearch utilise un contrôle de concurrence optimiste pour éviter que deux opérations concurrentes n'écrasent l'une l'autre. Chaque document possède des champs de version (_seq_no et _primary_term) qui garantissent que les mises à jour ne s'appliquent que si le document est dans l'état attendu. En cas de désaccord (par exemple, si le _primary_term ne correspond pas).
+Elasticsearch utilise un contrôle de concurrence optimiste pour éviter que deux opérations concurrentes n'écrasent l'une l'autre. Chaque document possède des champs de version (`_seq_no` et `_primary_term`) qui garantissent que les mises à jour ne s'appliquent que si le document est dans l'état attendu. En cas de désaccord (par exemple, si le `_primary_term` ne correspond pas).
 
 ### Exemples :
 **Mise à jour avec contrôle de version**  
-La commande suivante met à jour le document uniquement si le _seq_no vaut 6 et le _primary_term vaut 1 :
+La commande suivante met à jour le document uniquement si le `_seq_no` vaut 6 et le `_primary_term` vaut 1 :
 
 ```bash
 curl -XPUT "127.0.0.1:9200/movies/_doc/109487?if_seq_no=6&if_primary_term=1" -d '
@@ -219,7 +219,7 @@ curl -XPUT "127.0.0.1:9200/movies/_doc/109487?if_seq_no=6&if_primary_term=1" -d 
   "year" : 2014
 }'
 ```
-**Consultation des valeurs de _seq_no et _primary_term**  
+**Consultation des valeurs de `_seq_no` et `_primary_term`**  
 Après une mise à jour, vous pouvez vérifier ces valeurs avec :
 
 ```bash
@@ -242,7 +242,7 @@ student@thib-VMware-Virtual-Platform:~$ curl -XGET "127.0.0.1:9200/movies/_doc/1
 }
 ```
 **Gestion automatique des conflits**  > 
-Pour gérer automatiquement les conflits, vous pouvez utiliser le paramètre retry_on_conflict lors d'une mise à jour :
+Pour gérer automatiquement les conflits, vous pouvez utiliser le paramètre `retry_on_conflict` lors d'une mise à jour :
 
 ```bash
 curl -XPOST "127.0.0.1:9200/movies/_update/109487?retry_on_conflict=5" -d ' 
@@ -255,5 +255,58 @@ curl -XPOST "127.0.0.1:9200/movies/_update/109487?retry_on_conflict=5" -d '
 Ici, Elasticsearch tentera jusqu'à 5 fois de réappliquer la mise à jour en cas de conflit.
 
 # Vidéo 10 : Using Analyzers and Tokenizers
+Lorsque vous effectuez une recherche, Elasticsearch utilise les analyseurs et tokenizers pour découper et transformer le texte. Par exemple, une recherche sur "Star Trek" peut également retourner "Star Wars" si le tokenizer se base sur des correspondances partielles :
 
+```bash
+curl -XGET "127.0.0.1:9200/movies/_search?pretty" -d ' 
+{
+  "query": {
+    "match": {
+      "title": "Star Trek"
+    }
+  }
+}'
+```
+Ici, la casse (lower_case ou upper_case) n'est pas prise en compte.
 
+Pour une recherche plus précise, par exemple avec `match_phrase` sur le champ `genre`, même si la casse n'est pas affectée :
+
+```bash
+curl -XGET "127.0.0.1:9200/movies/_search?pretty" -d ' 
+{
+  "query": {
+    "match_phrase": {
+      "genre": "sci"
+    }
+  }
+}'
+```
+
+Dans l'exemple de la vidéo, tous les films ont été supprimés :
+
+```bash
+curl -XDELETE "127.0.0.1:9200/movies"
+```
+Puis, l'index a été recréé avec un mapping adapté pour que le champ `genre` soit case-sensitive (utilisation du type `keyword`) et pour appliquer un analyseur anglais sur le champ `title`  :
+
+```bash
+curl -XPUT "127.0.0.1:9200/movies" -d ' 
+{
+  "mappings": {
+    "properties": {
+      "id":    { "type": "integer" },
+      "year":  { "type": "date" },
+      "genre": { "type": "keyword" },
+      "title": { "type": "text", "analyzer": "english" }
+    }
+  }
+}'
+```
+
+Enfin, pour réimporter les films à partir du fichier JSON précédemment téléchargé :
+
+```bash
+curl -XPUT "127.0.0.1:9200/_bulk?pretty" --data-binary @movies.json
+```
+
+Désormais, la recherche prend en compte la casse pour le champ `genre` (grâce au type `keyword`), tandis que le champ `title` reste analysé avec l'analyseur anglais, ce qui n'applique pas le case-sensitive.
