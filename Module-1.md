@@ -1,4 +1,4 @@
-  
+Pour lancer le service elasticsearch sur Linux : `sudo /bin/systemctl start elasticsearch`  
 
 # Vidéo Introducing HTTP and RESTful APIs 11 min
 
