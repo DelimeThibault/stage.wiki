@@ -28,3 +28,4 @@ La différence entre ces deux versions réside uniquement dans la syntaxe d'enco
 >
 > L'encodage assure que l'URL est correctement interprétée par le serveur, notamment si elle est passée via des outils ou environnements qui pourraient modifier ces caractères.
 
+
