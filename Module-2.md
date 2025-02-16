@@ -254,3 +254,6 @@ curl -XPOST "127.0.0.1:9200/movies/_update/109487?retry_on_conflict=5" -d '
 ```
 Ici, Elasticsearch tentera jusqu'à 5 fois de réappliquer la mise à jour en cas de conflit.
 
+# Vidéo 10 : Using Analyzers and Tokenizers
+
+
