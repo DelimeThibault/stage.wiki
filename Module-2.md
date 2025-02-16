@@ -474,3 +474,122 @@ curl -XGET "http://127.0.0.1:9200/demo-flattened/_search?pretty=true" -d '{
 ```
 Ce comportement montre que le type **flattened** est adapté quand vous souhaitez indexer des objets complexes sans avoir besoin de recherches approfondies sur chaque sous-champ.
 
+![image](https://github.com/user-attachments/assets/5a9455a4-5ba9-4d41-a171-fa27ae811879)
+
+# Vidéo 14 : Dealing with Mapping Extensions
+Dans cette vidéo, nous abordons la gestion des mappings dans Elasticsearch, en particulier la différence entre explicit mapping et dynamic mapping, ainsi que quelques extensions utiles.
+
+## Explicit Mapping vs Dynamic Mapping
+* **Explicit Mapping :**
+Vous définissez précisément le type de chaque champ. Par exemple, vous spécifiez que `port` doit être un entier. Cela garantit une validation stricte des données.
+
+* **Dynamic Mapping :**
+Elasticsearch détecte automatiquement le type des champs lors de l'indexation. Cela peut être pratique, mais risque d'entraîner des incohérences si des données inattendues sont envoyées.
+
+## Exemple de Mapping Explicit
+Nous créons l'index `microservice-logs` avec un mapping explicitement défini pour quelques champs :
+
+```bash
+curl --request PUT 'http://localhost:9200/microservice-logs' \
+--data-raw '{
+  "mappings": {
+    "properties": {
+      "timestamp": { "type": "date" },
+      "service":   { "type": "keyword" },
+      "host_ip":   { "type": "ip" },
+      "port":      { "type": "integer" },
+      "message":   { "type": "text" }
+    }
+  }
+}'
+```
+Dans ce mapping, si vous envoyez par exemple `"port": "15000"`, Elasticsearch convertit la valeur. En revanche, si vous envoyez `"port": "NONE"`, cela ne fonctionnera pas car "NONE" ne peut pas être converti en entier.
+
+Exemple d'insertion qui fonctionne (conversion de `"15000"` en entier) :
+
+```bash
+curl --request POST 'http://localhost:9200/microservice-logs/_doc?pretty' \
+--data-raw '{"timestamp": "2020-04-11T12:34:56.789Z", "service": "XYZ", "host_ip": "10.0.2.15", "port": "15000", "message": "Hello!" }'
+```
+## Gestion des Exceptions et des Erreurs de Mapping
+### Fermeture de l'Index pour Modifier les Paramètres
+Certaines modifications de paramètres de mapping ne peuvent être faites que sur un index fermé. Par exemple, la commande suivante ferme l'index `microservice-logs` :
+
+```bash
+curl --request POST 'http://localhost:9200/microservice-logs/_close'
+```
+>Explication :
+Fermer l'index rend celui-ci temporairement indisponible pour les recherches et les indexations, mais permet de modifier certains paramètres, comme l'option ignore_malformed.
+
+### Ignorer les Erreurs de Mapping
+Pour permettre l'insertion de documents même si certaines valeurs ne respectent pas le mapping (par exemple, `"NONE"` pour un champ numérique), activez l'option `ignore_malformed` :
+
+```bash
+curl --location --request PUT 'http://localhost:9200/microservice-logs/_settings' \
+--data-raw '{
+  "index.mapping.ignore_malformed": true
+}'
+```
+Après cette modification, réessayez l'insertion avec `"port": "NONE"`, qui sera alors ignorée au lieu de provoquer une erreur.
+
+## Exemples d'Insertion de Documents
+### Cas d'Erreur : Insertion d'un Objet dans un Champ Texte
+L'envoi d'un objet dans le champ `message` (défini en tant que texte) provoque une erreur :
+
+```bash
+curl --request POST 'http://localhost:9200/microservice-logs/_doc?pretty' \
+--data-raw '{"timestamp": "2020-04-11T12:34:56.789Z", "service": "ABC", "host_ip": "10.0.2.15", "port": 12345, "message": {"data": {"received": "here"}}}'
+```
+Ce document échoue car Elasticsearch attend du texte pour `message`.
+
+### Insertion Correcte : Séparer le Texte et l'Objet
+Pour corriger cela, insérez le texte dans `message` et placez les données supplémentaires dans un autre champ (ici, `payload`) :
+
+```bash
+curl --request POST 'http://localhost:9200/microservice-logs/_doc?pretty' \
+--data-raw '{"timestamp": "2020-04-11T12:34:56.789Z", "service": "ABC", "host_ip": "10.0.2.15", "port": 12345, "message": "Received...", "payload": {"data": {"received": "here"}}}'
+```
+
+## Modification des Limites de Mapping
+Elasticsearch impose par défaut une limite de **1000** champs par index. Pour illustrer, nous créons un document avec 1001 champs :
+
+```bash
+thousandone_fields_json=$(echo {1..1001} | jq -Rn '( input | split(" ") ) as $nums | $nums[] | . as $key | [{key:($key|tostring), value:($key|tonumber)}] | from_entries' | jq -cs 'add')
+```
+Puis nous créons un index `big-objects` :
+
+```bash
+curl --location --request PUT '127.0.0.1:9200/big-objects'
+```
+
+L'insertion initiale échoue :
+
+```bash
+curl --request POST '127.0.0.1:9200/big-objects/_doc?pretty' \
+--data-raw "$thousandone_fields_json"
+```
+Pour autoriser plus de champs, modifiez la limite :
+
+```bash
+curl --location --request PUT '127.0.0.1:9200/big-objects/_settings' \
+--data-raw '{
+  "index.mapping.total_fields.limit": 1001
+}'
+```
+Ensuite, l'insertion réussit :
+
+```bash
+curl --request POST '127.0.0.1:9200/big-objects/_doc?pretty' \
+--data-raw "$thousandone_fields_json"
+```
+Vous pouvez vérifier le contenu avec :
+
+```bash
+curl -XGET "127.0.0.1:9200/big-objects/_search?pretty"
+```
+## Visualiser le Mapping
+Pour afficher le mapping complet de l'index `microservice-logs` :
+
+```bash
+curl --request GET '127.0.0.1:9200/microservice-logs/_mappings?pretty'
+```
