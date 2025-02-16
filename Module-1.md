@@ -1,3 +1,5 @@
+Pour l'installation : voir ces commandes : https://media.sundog-soft.com/es8/install.txt
+
 Pour lancer le service elasticsearch sur Linux : `sudo /bin/systemctl start elasticsearch`  
 
 # Vidéo Introducing HTTP and RESTful APIs 11 min
