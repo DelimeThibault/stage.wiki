@@ -41,7 +41,7 @@ curl -XPUT "127.0.0.1:9200/movies" -d '
   }
 }'
 ```
-### Exemples de Common Mappings
+## Exemples de Common Mappings
 * **Field Types**  
 Déclaration d'un champ numérique :
 
@@ -67,11 +67,11 @@ Définir un analyseur pour transformer le texte :
   "description": { "analyzer": "english" }
 }
 ```
-### Concepts Clés sur les Analyseurs
+## Concepts Clés sur les Analyseurs
 * **Filtres de caractères** : Nettoient le texte (ex. suppression de l'encodage HTML).  
 * **Tokeniseur** : Découpe la chaîne en tokens (mots) selon des séparateurs (espaces, ponctuation).  
 * **Filtre de jetons** : Transforme les tokens (minuscule, racinisation, synonymes, stopwords).
-### Choix des Analyseurs
+## Choix des Analyseurs
 * **Standard** : Sépare selon les limites de mots, retire la ponctuation et met en minuscules.
 * **Simple** : Sépare sur tout ce qui n'est pas une lettre et met en minuscules.
 * **Whitespace** : Sépare uniquement sur les espaces, sans transformation.
@@ -203,11 +203,11 @@ curl -XDELETE "127.0.0.1:9200/movies/_doc/58559?pretty"
 ```
 # Vidéo 9 : Dealing with Concurrency
 
-### Concurrence dans Elasticsearch
+## Concurrence dans Elasticsearch
  
 Elasticsearch utilise un contrôle de concurrence optimiste pour éviter que deux opérations concurrentes n'écrasent l'une l'autre. Chaque document possède des champs de version (`_seq_no` et `_primary_term`) qui garantissent que les mises à jour ne s'appliquent que si le document est dans l'état attendu. En cas de désaccord (par exemple, si le `_primary_term` ne correspond pas).
 
-### Exemples :
+## Exemples :
 **Mise à jour avec contrôle de version**  
 La commande suivante met à jour le document uniquement si le `_seq_no` vaut 6 et le `_primary_term` vaut 1 :
 
@@ -310,3 +310,115 @@ curl -XPUT "127.0.0.1:9200/_bulk?pretty" --data-binary @movies.json
 ```
 
 Désormais, la recherche prend en compte la casse pour le champ `genre` (grâce au type `keyword`), tandis que le champ `title` reste analysé avec l'analyseur anglais, ce qui n'applique pas le case-sensitive.
+
+# Vidéo 12 : Data Modeling and Parent/Child Relationships - Part 2
+
+Elasticsearch permet de modéliser des relations hiérarchiques entre documents grâce au type **join**. Cela permet d'associer des documents "parents" à des documents "enfants" sans dupliquer les données. On peut ensuite exécuter des requêtes pour rechercher des parents en fonction de critères définis dans leurs enfants, et inversement.
+
+## Création de l'Index avec la Relation Parent/Child
+On créer un index **series** où le champ `film_to_franchise` définit la relation entre les franchises (parents) et les films (enfants) :
+
+```bash
+curl -XPUT "127.0.0.1:9200/series" -d ' 
+{
+  "mappings": {
+    "properties": {
+      "film_to_franchise": {
+        "type": "join",
+        "relations": {
+          "franchise": "film"
+        }
+      }
+    }
+  }
+}'
+```
+
+Ensuite, téléchargez le fichier contenant les documents :
+```bash
+sudo wget http://media.sundog-soft.com/es8/series.json
+```
+
+Et insérez les documents dans l'index :
+
+```bash
+curl -XPUT "127.0.0.1:9200/_bulk?pretty" --data-binary @series.json
+```
+
+## Requêtes Parent/Child
+### Recherche par Parent
+Pour rechercher des films appartenant à une franchise (parent) dont le titre correspond à "Star Wars", vous utilisez une requête `has_parent` :
+
+```bash
+curl -XGET "127.0.0.1:9200/series/_search?pretty" -d ' 
+{
+  "query": {
+    "has_parent": {
+      "parent_type": "franchise",
+      "query": {
+        "match": {
+          "title": "Star Wars"
+        }
+      }
+    }
+  }
+}'
+```
+
+Cette requête retourne le document parent (la franchise) associé à "Star Wars".
+
+### Recherche par Enfant
+Pour rechercher une franchise en fonction d'un critère défini dans l'enfant, par exemple trouver une franchise dont l'un des films a pour titre "The Force Awakens", on utilise `has_child` :
+
+```bash
+curl -XGET "127.0.0.1:9200/series/_search?pretty" -d ' 
+{
+  "query": {
+    "has_child": {
+      "type": "film",
+      "query": {
+        "match": {
+          "title": "The Force Awakens"
+        }
+      }
+    }
+  }
+}'
+```
+
+Le résultat renvoie, par exemple :
+```json
+Copier
+{
+  "took": 5,
+  "timed_out": false,
+  "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 1,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "series",
+        "_id": "1",
+        "_score": 1.0,
+        "_routing": "1",
+        "_source": {
+          "id": "1",
+          "film_to_franchise": {
+            "name": "franchise"
+          },
+          "title": "Star Wars"
+        }
+      }
+    ]
+  }
+}
+```
