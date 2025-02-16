@@ -388,7 +388,6 @@ curl -XGET "127.0.0.1:9200/series/_search?pretty" -d '
 
 Le résultat renvoie, par exemple :
 ```json
-Copier
 {
   "took": 5,
   "timed_out": false,
@@ -422,3 +421,56 @@ Copier
   }
 }
 ```
+# Vidéo 13 : Flattened Datatype
+Les mappings **flattened** permettent d'indexer des objets JSON de manière dynamique tout en évitant la complexité et le coût des objets imbriqués (nested). Avec ce type de mapping, tous les champs d'un objet sont "aplatis", ce qui facilite certaines recherches, mais rend la recherche par sous-champ (par exemple une recherche partielle ou sur une partie d'un mot) plus limitée et case sensitive.
+
+Pour suivre les différentes commandes, référez-vous à l'URL suivante :
+http://media.sundog-soft.com/es/flattened.txt
+
+## Visualiser un Document
+Pour consulter un document par son ID dans l'index `demo-flattened` :
+
+```bash
+curl -XGET "127.0.0.1:9200/demo-flattened/_doc/1?pretty=true"
+```
+## Visualiser le Mapping de l'Index
+Pour afficher le mapping de l'index et voir comment les champs sont structurés :
+
+```bash
+curl -XGET "http://127.0.0.1:9200/demo-flattened/_mapping?pretty=true"
+```
+## Liste des Documents
+Pour obtenir la liste des documents dans l'index :
+``` bash
+curl -XGET "http://127.0.0.1:9200/demo-flattened/_search?pretty=true"
+```
+
+## Recherche avec le Flattened Datatype
+Dans l'exemple, le champ `"host.osVersion"` a pour valeur `"Bionic Beaver"`. La recherche d'un terme exact sur ce champ est sensible à la casse et nécessite de fournir la valeur complète pour obtenir un résultat.
+
+Par exemple, la requête suivante recherche exactement `"Bionic Beaver"` :
+
+```bash
+curl -XGET "http://127.0.0.1:9200/demo-flattened/_search?pretty=true" -d '{
+  "query": {
+    "term": {
+      "host.osVersion": "Bionic Beaver"
+    }
+  }
+}'
+```
+Le résultat renvoie le document correspondant.
+
+En revanche, rechercher avec uniquement `"Beaver"` ne retourne rien, car la recherche sur un champ flattené est strictement case sensitive et ne fait pas de découpage de la valeur :
+
+```bash
+curl -XGET "http://127.0.0.1:9200/demo-flattened/_search?pretty=true" -d '{
+  "query": {
+    "term": {
+      "host.osVersion": "Beaver"
+    }
+  }
+}'
+```
+Ce comportement montre que le type **flattened** est adapté quand vous souhaitez indexer des objets complexes sans avoir besoin de recherches approfondies sur chaque sous-champ.
+
