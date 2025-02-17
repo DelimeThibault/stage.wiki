@@ -393,3 +393,69 @@ Le résultat renverra les documents triés par ordre alphabétique sur le titre 
 ```
 En résumé, le sous-champ **keyword** permet de stocker les valeurs textuelles sans les analyser, ce qui rend possible le tri sur ces champs. Cela contraste avec les champs de type text qui, une fois analysés, ne conservent pas la chaîne complète nécessaire au tri.
 
+# Vidéo 7 : More with Filters
+
+```bash
+curl -XGET 127.0.0.1:9200/movies/_search?pretty -d'
+{
+    "query": {
+        "bool": {
+            "must": {"match": {"genre": "Sci-Fi"}},
+            "must_not": {"match": {"title": "trek"}},
+            "filter": {"range": {"year": {"gte": 2010, "lt": 2015}}}
+        }
+    }
+}'
+```
+
+# Vidéo 8 : (Exercise) Using Filters
+
+```bash
+student@es8:~$ curl -XGET '127.0.0.1:9200/movies/_search?sort=title.raw&pretty' -d'
+{
+    "query": {
+        "bool": {
+            "must": {"match": {"genre": "Sci-Fi"}},
+            "filter": {"range": {"year": {"lt": 1960}}}
+        }
+    }
+}'
+{
+  "took" : 45,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 1,
+      "relation" : "eq"
+    },
+    "max_score" : null,
+    "hits" : [
+      {
+        "_index" : "movies",
+        "_id" : "1924",
+        "_score" : null,
+        "_source" : {
+          "id" : "1924",
+          "title" : "Plan 9 from Outer Space",
+          "year" : 1959,
+          "genre" : [
+            "Horror",
+            "Sci-Fi"
+          ]
+        },
+        "sort" : [
+          "Plan 9 from Outer Space"
+        ]
+      }
+    ]
+  }
+}
+```
+
+
