@@ -548,15 +548,56 @@ curl -XGET "127.0.0.1:9200/movies/_search?pretty" -d '
 ```
 Ainsi, pour que les recherches partielles fonctionnent correctement sur un champ comme `year`, il est recommandé de le mapper en **text**.
 
+# Vidéo 11 : Query-Time Search-As-You-Type
+
+Cette technique permet d'obtenir des suggestions en temps réel pendant que l'utilisateur tape sa requête. On utilise généralement des requêtes partielles, comme `match_phrase_prefix`, pour récupérer des documents correspondant au début d'une phrase.
+
+## Principes de Base
+
+- **Search-As-You-Type** : Permet de lancer une recherche progressive dès que l'utilisateur saisit quelques caractères, sans nécessiter de pré-indexation spécifique pour l'autocomplétion.
+- **Utilisation de requêtes partielles** : Des requêtes telles que `match_phrase_prefix` ou `prefix` sont utilisées pour retourner des documents dont le contenu commence par le terme saisi.
+
+## Focus sur le Paramètre "slop"
+
+Le paramètre **slop** définit le nombre maximum de positions par lesquelles les termes d'une phrase peuvent être déplacés tout en étant considérés comme correspondants.
+
+- **slop = 0** : Les termes doivent être consécutifs et dans l'ordre exact.
+- **slop > 0** : Permet une certaine flexibilité dans l'ordre ou l'espacement. Par exemple, avec `slop: 2`, même si un mot est intercalé ou si l'ordre n'est pas parfait, le document peut être retourné.
+
+Ce réglage est particulièrement utile dans le cadre du "search-as-you-type", où la saisie est souvent incomplète et peut contenir des variations.
+
+## Exemple de Requête
+
+```bash
+curl -XGET "127.0.0.1:9200/movies/_search?pretty" -d '
+{
+    "query": {
+        "match_phrase_prefix": {
+            "title": {
+                "query": "star",
+                "slop": 2
+            }
+        }
+    }
+}'
+```
+
+# Vidéo 12 : N-Grams - Part 1
+
+"star"
+unigram : [s, t, a, r]
+bigram : ..
+trigram : ..
+4-gram : .. 
+
+![image](https://github.com/user-attachments/assets/03ffdad0-b035-4207-be51-3b504fd09f9f)
+
+![image](https://github.com/user-attachments/assets/eab9d71e-7657-4c08-8b2f-58ea2ffe3151)
+
+![image](https://github.com/user-attachments/assets/edaaac31-b29e-4e28-9836-40d80b1c0889)
 
 
-
-
-
-
-
-
-
+# Vidéo 13 : N-Grams - Part 2
 
 
 
