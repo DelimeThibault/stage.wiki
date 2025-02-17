@@ -582,22 +582,141 @@ curl -XGET "127.0.0.1:9200/movies/_search?pretty" -d '
 }'
 ```
 
-# Vidéo 12 : N-Grams - Part 1
-
-"star"
-unigram : [s, t, a, r]
-bigram : ..
-trigram : ..
-4-gram : .. 
-
-![image](https://github.com/user-attachments/assets/03ffdad0-b035-4207-be51-3b504fd09f9f)
-
-![image](https://github.com/user-attachments/assets/eab9d71e-7657-4c08-8b2f-58ea2ffe3151)
-
-![image](https://github.com/user-attachments/assets/edaaac31-b29e-4e28-9836-40d80b1c0889)
-
-
 # Vidéo 13 : N-Grams - Part 2
+
+Les **n-grams** sont une technique qui consiste à découper un mot en sous-unités (ou segments) de différentes longueurs. Cette méthode est très utile pour améliorer la recherche partielle et l'autocomplétion, car elle permet d'indexer non seulement le mot complet, mais aussi ses différentes parties. Par exemple, pour le mot **"star"** :
+- **Unigram** : découpe chaque lettre séparément  
+  Exemple : `[s, t, a, r]`
+- **Bigram** : groupes de 2 lettres consécutives  
+  Exemple : `[st, ta, ar]`
+- **Trigram** : groupes de 3 lettres  
+  Exemple : `[sta, tar]`
+- **4-gram** : le mot complet  
+  Exemple : `[star]`
+
+Ainsi, si l'utilisateur saisit "sta", l'index peut déjà identifier le mot complet grâce aux n-grams générés.
+
+---
+
+## Mise en Place d'un Analyseur Edge N-Gram dans Elasticsearch
+
+Ce tutoriel montre comment configurer un index pour utiliser un analyseur personnalisé basé sur l'edge n-gram.
+
+1. **Suppression de l'index existant :**
+
+ On commence par supprimer l'index existant pour repartir d'une configuration propre.
+
+```bash
+curl -XDELETE 127.0.0.1:9200/movies
+```
+2. **Création d'un nouvel index avec un analyseur personnalisé :**
+
+On crée un nouvel index en définissant un filtre edge n-gram nommé `autocomplete_filter` avec une longueur minimale de 1 et maximale de 20. Ensuite, on crée un analyseur personnalisé, nommé `autocomplete`, qui utilise le tokenizer standard, convertit le texte en minuscules et applique le filtre n-gram.
+
+```bash
+curl -XPUT '127.0.0.1:9200/movies?pretty' -d '
+{
+    "settings": {
+        "analysis": {
+            "filter": {
+                "autocomplete_filter": {
+                    "type": "edge_ngram",
+                    "min_gram": 1,
+                    "max_gram": 20
+                }
+            },
+            "analyzer": {
+                "autocomplete": {
+                    "type": "custom",
+                    "tokenizer": "standard",
+                    "filter": [
+                        "lowercase",
+                        "autocomplete_filter"
+                    ]
+                }
+            }
+        }
+    }
+}'
+```
+3. **Vérification de l'analyseur :**
+
+On teste l'analyseur "autocomplete" avec le texte "sta". La commande ci-dessous devrait retourner plusieurs tokens (par exemple, "s", "st" et "sta") qui montrent comment le texte est découpé.
+
+```bash
+curl -XGET '127.0.0.1:9200/movies/_analyze?pretty' -d '
+{
+    "analyzer": "autocomplete",
+    "text": "sta"
+}'
+```
+
+4. **Mise à jour du mapping pour appliquer l'analyseur au champ `title` :**
+
+Pour que les documents soient indexés avec ce nouvel analyseur, on met à jour le mapping de l'index afin d'appliquer l'analyseur `autocomplete` au champ `title`.
+
+```bash
+curl -XPUT '127.0.0.1:9200/movies/_mapping?pretty' -d '
+{
+    "properties": {
+        "title": {
+            "type": "text",
+            "analyzer": "autocomplete"
+        }
+    }
+}'
+```
+
+5. **Ré-indexation des documents :**
+
+On insère ou ré-indexe les documents dans l'index (par exemple, à partir d'un fichier JSON nommé `movies.json`) pour qu'ils soient traités avec le nouvel analyseur.
+
+```bash
+curl -XPUT 127.0.0.1:9200/_bulk?pretty --data-binary @movies.json
+```
+6. **Recherche de test avec l'analyseur n-gram :** 
+
+Une recherche sur le champ `title` avec le terme "sta" devrait retourner des documents dont les titres commencent par ce préfixe, grâce aux n-grams générés.
+
+```bash
+curl -XGET 127.0.0.1:9200/movies/_search?pretty -d '
+{
+    "query": {
+        "match": {
+            "title": {
+                "query": "sta"
+            }
+        }
+    }
+}'
+```
+
+Il est possible que certains documents inattendus, comme "Plan 9 from Outer Space", soient retournés si les tokens générés par l'analyseur correspondent partiellement à d'autres titres.
+
+7. **Comparaison avec l'analyseur standard :**
+
+Pour voir la différence, une recherche similaire en spécifiant l'analyseur standard (sans n-grams) ne retournera pas les mêmes documents.
+
+```bash
+curl -XGET 127.0.0.1:9200/movies/_search?pretty -d '
+{
+    "query": {
+        "match": {
+            "title": {
+                "query": "sta",
+                "analyzer": "standard"
+            }
+        }
+    }
+}'
+```
+
+Ce processus montre comment la configuration d'un analyseur edge n-gram permet d'améliorer la recherche partielle et l'autocomplétion dans Elasticsearch, en découpant les mots en préfixes utilisables pour matcher des requêtes incomplètes.
+
+
+
+
+
 
 
 
