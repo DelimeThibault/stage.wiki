@@ -713,11 +713,123 @@ curl -XGET 127.0.0.1:9200/movies/_search?pretty -d '
 
 Ce processus montre comment la configuration d'un analyseur edge n-gram permet d'améliorer la recherche partielle et l'autocomplétion dans Elasticsearch, en découpant les mots en préfixes utilisables pour matcher des requêtes incomplètes.
 
+# Vidéo 14 : "Search-As-You-Type" Field Type
 
+http://media.sundog-soft.com/es/sayt.txt
 
+Le champ de type **search_as_you_type** est spécialement conçu pour améliorer l'autocomplétion directement au moment de la recherche. Il permet d'indexer le contenu en générant plusieurs n-grams (tokens de différentes longueurs) à partir d'un champ textuel, de sorte que, dès que l'on tape une partie du mot, on puisse retrouver rapidement des correspondances. Cela permet une expérience de recherche en temps réel et progressive.
 
+On va voir le processus complet :
 
+---
 
+## 1. Tester le Comportement d'un Edge N-Gram
+
+On utilise l'API `_analyze` pour observer comment le tokenizer standard combiné à un filtre edge n-gram découpent le mot "Star". Le filtre est configuré pour produire des tokens de 1 à 4 caractères.
+
+```bash
+curl --silent --request POST 'http://localhost:9200/movies/_analyze?pretty' \
+--data-raw '{
+   "tokenizer" : "standard",
+   "filter": [{"type":"edge_ngram", "min_gram": 1, "max_gram": 4}],
+   "text" : "Star"
+}'
+```
+Le résultat montre que "Star" est décomposé en :
+
+* "S"
+* "St"
+* "Sta"
+* "Star"
+
+## 2. **Création de l'Index avec le Champ "search_as_you_type"**
+On crée un nouvel index nommé **autocomplete** dans lequel on définit le mapping pour les champs `title` et `genre` en utilisant le type **search_as_you_type**. Ce type permet d'indexer automatiquement plusieurs versions du champ pour faciliter l'autocomplétion.
+
+```bash
+curl --request PUT 'http://localhost:9200/autocomplete' \
+-d '{
+   "mappings": {
+       "properties": {
+           "title": {
+               "type": "search_as_you_type"
+           },
+           "genre": {
+               "type": "search_as_you_type"
+           }
+       }
+   }
+}'
+```
+## 3. **Réindexation des Documents**
+On ré-indexe les documents de l'index **movies** dans le nouvel index **autocomplete**. Cela permet de traiter les documents avec le nouveau mapping.
+
+```bash
+curl --silent --request POST 'http://localhost:9200/_reindex?pretty' --data-raw '{
+ "source": {
+   "index": "movies"
+ },
+ "dest": {
+   "index": "autocomplete"
+ }
+}' | grep "total\|created\|failures"
+```
+On peut ensuite vérifier le mapping pour confirmer que les champs sont bien configurés :
+
+```bash
+curl 127.0.0.1:9200/autocomplete/_mapping?pretty
+```
+## 4. Recherche de Test avec le Champ "search_as_you_type"
+Une requête de recherche utilisant une requête **multi_match** de type **bool_prefix** est lancée. On interroge les champs `title`, `title._2gram` et `title._3gram` pour profiter des différents n-grams générés par le type **search_as_you_type**.
+
+```bash
+curl -s --request GET 'http://localhost:9200/autocomplete/_search?pretty' --data-raw '{
+   "size": 5,
+   "query": {
+       "multi_match": {
+           "query": "Sta",
+           "type": "bool_prefix",
+           "fields": [
+               "title",
+               "title._2gram",
+               "title._3gram"
+           ]
+       }
+   }
+}'
+```
+Cette requête renvoie les documents dont le titre commence par "Sta" ou dont les n-grams associés correspondent au préfixe.
+
+## 5. Simulation Interactive "Search-As-You-Type"
+Ce script en boucle lit la saisie de l'utilisateur caractère par caractère et lance une recherche pour afficher les suggestions en temps réel. On utilise la même requête multi_match pour interroger les champs générés par **search_as_you_type**.
+
+```bash
+INPUT=''
+while true
+do
+ IFS= read -rsn1 char
+ INPUT=$INPUT$char
+ echo $INPUT
+ curl --silent --request GET 'http://localhost:9200/autocomplete/_search' \
+ --data-raw '{
+     "size": 5,
+     "query": {
+         "multi_match": {
+             "query": "'"$INPUT"'",
+             "type": "bool_prefix",
+             "fields": [
+                 "title",
+                 "title._2gram",
+                 "title._3gram"
+             ]
+         }
+     }
+ }' | jq .hits.hits[]._source.title | grep -i "$INPUT"
+done
+```
+
+Ce script simule le comportement d'une autocomplétion en affichant, au fur et à mesure de la saisie, les titres correspondant aux n-grams générés.
+
+Ce processus démontre comment le champ **search_as_you_type** simplifie la mise en œuvre d'une autocomplétion efficace en indexant plusieurs versions d'un même champ, ce qui permet d'obtenir des suggestions de recherche en temps réel à mesure que l'on tape.
 
 
 
