@@ -458,4 +458,108 @@ student@es8:~$ curl -XGET '127.0.0.1:9200/movies/_search?sort=title.raw&pretty' 
 }
 ```
 
+# Vidéo 9 : Fuzzy Queries
+
+Les requêtes floues (fuzzy queries) permettent de prendre en compte les fautes de frappe et les erreurs d'orthographe dans les recherches. Elles reposent sur la distance d'édition de Levenshtein, qui mesure le nombre de modifications (substitutions, insertions ou suppressions) nécessaires pour transformer une chaîne de caractères en une autre.
+
+Par exemple, dans le mot "interstellar" :
+- Une substitution (interstellar → intersterller)
+- Une insertion (interstellar → insterstellar)
+- Une suppression (interstellar → interstelar)
+
+Ces modifications ont toutes une distance d'édition égale à 1.
+
+## Exemple de Fuzzy Query
+
+La commande suivante recherche dans le champ `title` le terme "intrsteller" avec une tolérance de fuzziness de 2 :
+
+```bash
+curl -XGET "127.0.0.1:9200/movies/_search?pretty" -d ' 
+{
+    "query": {
+        "fuzzy": {
+            "title": {
+                "value": "intrsteller",
+                "fuzziness": 2
+            }
+        }
+    }
+}'
+```
+## Paramètre Fuzziness : AUTO
+Elasticsearch peut également définir automatiquement la tolérance de fuzziness :
+
+* 0 pour les chaînes de 1 à 2 caractères,
+* 1 pour les chaînes de 3 à 5 caractères,
+* 2 pour les chaînes de plus de 5 caractères.
+## Exemple de Requête Sans Fuzziness
+Sans fuzzy query, une simple recherche avec `match` ne retournera rien si le terme est mal orthographié. Par exemple :
+
+```bash
+curl -XGET "127.0.0.1:9200/movies/_search?pretty" -d ' 
+{
+    "query": {
+        "match": {
+            "title": "intersteller"
+        }
+    }
+}'
+```
+Ici, la recherche ne renvoie aucun résultat car "intersteller" est mal orthographié par rapport à "interstellar".
+
+
+# Vidéo 10 : Partial Matching
+
+Les recherches partielles permettent de retrouver des documents en ne correspondant qu'à une partie du contenu d'un champ. Pour cela, on utilise notamment des requêtes **wildcard** ou **prefix**, et il existe également des requêtes basées sur des expressions régulières (regexp queries).
+
+## Wildcard Queries
+
+Les requêtes **wildcard** permettent d'utiliser des caractères spéciaux pour matcher des parties d'une chaîne. Par exemple, la commande suivante recherche dans le champ `year` toutes les valeurs qui commencent par "1" :
+
+```bash
+curl -XGET "127.0.0.1:9200/movies/_search?pretty" -d ' 
+{
+    "query": {
+        "wildcard": {
+            "year": "1*"
+        }
+    }
+}'
+```
+## Mapping du Champ `year`
+Dans le tutoriel, le champ `year` est mappé en tant que **text** plutôt qu'en tant que **number**.  
+**Pourquoi ?**  
+Pour utiliser des recherches partielles (comme wildcard ou prefix) sur un champ, celui-ci doit être traité comme une chaîne de caractères.
+
+* Si `year` était mappé en tant que numérique, vous ne pourriez pas appliquer des opérateurs de correspondance partielle sur ce champ.
+* En le mappant en **text**, il devient possible d'utiliser des requêtes telles que `prefix` pour rechercher, par exemple, tous les films dont l'année commence par "201".
+  
+Par exemple, la commande suivante recherche tous les films dont l'année commence par "201" :
+
+```bash
+curl -XGET "127.0.0.1:9200/movies/_search?pretty" -d ' 
+{
+    "query": {
+        "prefix": {
+            "year": "201"
+        }
+    }
+}'
+```
+Ainsi, pour que les recherches partielles fonctionnent correctement sur un champ comme `year`, il est recommandé de le mapper en **text**.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
