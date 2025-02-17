@@ -11,7 +11,7 @@
 ## Semaine du 17 au 21 février 2025
 | Jour      | Matinée           | Après-midi                |
 |-----------|-------------------|---------------------------|
-| Lundi 17  |                   |                           |
+| Lundi 17  | 8h30 -            |                           |
 | Mardi 18  |                   |                           |
 | Mercredi 19|                   |                           |
 | Jeudi 20  |                   |                           |
