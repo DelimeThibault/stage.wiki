@@ -186,9 +186,64 @@ Même après un rafraîchissement, l'ordre des documents dans l'index peut varie
 
 Ainsi, même si les mêmes documents sont indexés à chaque exécution, l'ordre de présentation lors d'une recherche sans tri explicite peut changer.
 
+# Vidéo 3 : Importing Data with a Script
 
+**Enoncé de l'exercice :**  
+Écrire un script pour importer les données du fichier `tags.csv` du dataset `ml-latest-small` dans un nouvel index nommé "tags".
 
+## 1. Création du Script
 
+Ce script lit d'abord le fichier `movies.csv` pour créer un dictionnaire associant chaque `movieId` à son titre, puis lit le fichier `tags.csv` pour générer des documents enrichis (en ajoutant le titre du film) et les indexer dans Elasticsearch.
+
+```py
+import csv
+from collections import deque
+import elasticsearch
+from elasticsearch import helpers
+
+def readMovies():
+    csvfile = open('ml-latest-small/movies.csv', 'r')
+    reader = csv.DictReader(csvfile)
+    titleLookup = {}
+    for movie in reader:
+        titleLookup[movie['movieId']] = movie['title']
+    return titleLookup
+
+def readTags():
+    csvfile = open('ml-latest-small/tags.csv', 'r')
+    titleLookup = readMovies()
+    reader = csv.DictReader(csvfile)
+    for line in reader:
+        tag = {}
+        tag['user_id'] = int(line['userId'])
+        tag['movie_id'] = int(line['movieId'])
+        tag['title'] = titleLookup[line['movieId']]
+        tag['tag'] = line['tag']
+        tag['timestamp'] = int(line['timestamp'])
+        yield tag
+
+es = elasticsearch.Elasticsearch()
+
+es.indices.delete(index="tags", ignore=404)
+deque(helpers.parallel_bulk(es, readTags(), index="tags"), maxlen=0)
+es.indices.refresh()
+```
+
+2. Exécution du Script
+Exécuter le script pour importer les données dans l'index "tags" :
+
+```bash
+python3 IndexTags.py
+```
+3. Affichage des Résultats sur Elasticsearch
+Vérifier que l'importation a réussi en interrogeant l'index "tags" :
+
+```bash
+curl -XGET 127.0.0.1:9200/tags/_search?pretty
+```
+Ce script permet d'importer les données de `tags.csv` en enrichissant chaque enregistrement avec le titre correspondant (récupéré depuis `movies.csv`) et de les indexer dans Elasticsearch sous le nouvel index "tags".
+
+# Vidéo 4 : Introducing Logstash
 
 
 
