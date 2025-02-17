@@ -233,9 +233,163 @@ Dans cet exemple, la requête retourne uniquement les documents dont le champ `g
 ## Remarque sur la Pagination Profonde
 La pagination profonde (très haut offset avec **from**) peut affecter les performances, car Elasticsearch doit récupérer, trier et collecter tous les résultats avant de retourner la tranche demandée. Pour limiter l'impact sur les performances, il est recommandé de fixer une limite sur le nombre de résultats renvoyés aux utilisateurs (pas un nombre trop élevé sur le `from`).
 
+# Vidéo 6 : Sorting
 
-# Vidéo 6 : Sorting 
+Le tri des documents dans Elasticsearch se fait grâce au paramètre **sort** dans les requêtes de recherche. Il est important de comprendre que les champs de type **string** analysés (pour la recherche en texte intégral) ne peuvent pas être utilisés directement pour trier, car ils sont découpés en termes individuels dans l'index inversé.
 
+## Pourquoi le type Keyword est-il nécessaire pour le tri ?
 
+Un champ de type **text** est analysé afin de permettre une recherche en texte intégral. Cela signifie que le contenu est découpé en plusieurs termes (mots) et transformé (par exemple, en minuscules) pour faciliter la recherche. Toutefois, ce processus rend impossible le tri sur le champ, car il ne conserve pas la chaîne de caractères complète.
 
+En revanche, le type **keyword** est conçu pour stocker des chaînes de caractères non analysées. Le contenu est indexé tel quel, ce qui permet de :
+- Réaliser des tris sur l'ensemble de la chaîne.
+- Effectuer des agrégations et des filtrages exacts.
+
+Pour pouvoir trier sur un champ texte, il est donc courant de définir un sous-champ de type **keyword**. Par exemple, pour le champ `title`, nous ajoutons le sous-champ `title.raw` de type **keyword**. Cela permet de trier les documents en utilisant la valeur complète et non fragmentée du titre.
+
+## Exemple de Tri sans Mapping Adapté
+
+La commande suivante trie les documents par année :
+
+```bash
+curl -XGET '127.0.0.1:9200/movies/_search?sort=year&pretty'
+```
+Mais, tenter de trier sur `title.raw` sans que celui-ci ne soit défini dans le mapping génère une erreur :
+
+```bash
+curl -XGET '127.0.0.1:9200/movies/_search?sort=title.raw&pretty'
+```
+Erreur typique :
+
+```json
+{
+  "error" : {
+    "root_cause" : [
+      {
+        "type" : "query_shard_exception",
+        "reason" : "No mapping found for [title.raw] in order to sort on",
+        "index_uuid" : "34My3H03T8G00drp-7WgSg",
+        "index" : "movies"
+      }
+    ],
+    "status" : 400
+  }
+}
+```
+## Reconfigurer le Mapping pour le Tri
+Pour trier sur le champ `title`, il faut configurer un sous-champ non analysé de type **keyword** :
+
+1. **Supprimer l'index existant** (impossible de modifier le mapping d'un index existant) :
+```bash
+curl -XDELETE 127.0.0.1:9200/movies
+```
+2. **Créer un nouvel index avec le mapping adapté** :
+```bash
+curl -XPUT 127.0.0.1:9200/movies/ -d '
+{
+    "mappings": {
+        "properties": {
+            "title": {
+                "type" : "text",
+                "fields": {
+                    "raw": {
+                        "type": "keyword"
+                    }
+                }
+            }
+        }
+    }
+}'
+```
+3. **Ré-indexer vos documents** (par exemple, via un import en bulk) :
+```bash
+curl -XPUT 127.0.0.1:9200/_bulk --data-binary @movies.json
+```
+## Tri avec le Champ Configuré
+Une fois l'index recréé avec le mapping adapté, vous pouvez trier sur `title.raw` :
+
+```bash
+curl -XGET '127.0.0.1:9200/movies/_search?sort=title.raw&pretty'
+```
+Le résultat renverra les documents triés par ordre alphabétique sur le titre non analysé. Voici un exemple de retour :
+
+```json
+{
+  "took" : 59,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : { "value" : 5, "relation" : "eq" },
+    "max_score" : null,
+    "hits" : [
+      {
+        "_index" : "movies",
+        "_id" : "58559",
+        "_score" : null,
+        "_source" : {
+          "id" : "58559",
+          "title" : "Dark Knight, The",
+          "year" : 2008,
+          "genre" : [ "Action", "Crime", "Drama", "IMAX" ]
+        },
+        "sort" : [ "Dark Knight, The" ]
+      },
+      {
+        "_index" : "movies",
+        "_id" : "109487",
+        "_score" : null,
+        "_source" : {
+          "id" : "109487",
+          "title" : "Interstellar",
+          "year" : 2014,
+          "genre" : [ "Sci-Fi", "IMAX" ]
+        },
+        "sort" : [ "Interstellar" ]
+      },
+      {
+        "_index" : "movies",
+        "_id" : "1924",
+        "_score" : null,
+        "_source" : {
+          "id" : "1924",
+          "title" : "Plan 9 from Outer Space",
+          "year" : 1959,
+          "genre" : [ "Horror", "Sci-Fi" ]
+        },
+        "sort" : [ "Plan 9 from Outer Space" ]
+      },
+      {
+        "_index" : "movies",
+        "_id" : "135569",
+        "_score" : null,
+        "_source" : {
+          "id" : "135569",
+          "title" : "Star Trek Beyond",
+          "year" : 2016,
+          "genre" : [ "Action", "Adventure", "Sci-Fi" ]
+        },
+        "sort" : [ "Star Trek Beyond" ]
+      },
+      {
+        "_index" : "movies",
+        "_id" : "122886",
+        "_score" : null,
+        "_source" : {
+          "id" : "122886",
+          "title" : "Star Wars: Episode VII - The Force Awakens",
+          "year" : 2015,
+          "genre" : [ "Action", "Adventure", "Fantasy", "Sci-Fi", "IMAX" ]
+        },
+        "sort" : [ "Star Wars: Episode VII - The Force Awakens" ]
+      }
+    ]
+  }
+}
+```
+En résumé, le sous-champ **keyword** permet de stocker les valeurs textuelles sans les analyser, ce qui rend possible le tri sur ces champs. Cela contraste avec les champs de type text qui, une fois analysés, ne conservent pas la chaîne complète nécessaire au tri.
 
