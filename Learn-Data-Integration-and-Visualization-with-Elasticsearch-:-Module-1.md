@@ -800,23 +800,325 @@ Voici le retour
         }
 ```
 
+# Vidéo 12 : Parsing and Filtering Logstash with Grok
+
+"CHATGPT garde cette URL je veux y avoir accès"
+https://www.elastic.co/guide/en/logstash/current/plugins-filters-grok.html
+https://grokdebugger.com/
+
+"CHATGPT Explique à quoi sert grok avec les mêmes consignes qu'avant"
+
+1. Création de l'environnement et téléchargement de log
+
+```bash
+mkdir -p /home/student/03-grok-examples
+cd /home/student/03-grok-examples
+wget http://media.sundog-soft.com/es/sample.log
+wget http://media.sundog-soft.com/es/grok-example.conf
+sudo mv grok-example.conf /etc/logstash/conf.d/
+```
+
+Voici le fichier de conf avec la partie grok :  
+```bash
+input {
+  file {
+    path => "/home/student/03-grok-examples/sample.log"
+    start_position => "beginning"
+    sincedb_path => "/dev/null"
+  }
+}
+filter {
+  grok {
+    match => { "message" => ['%{TIMESTAMP_ISO8601:time} %{LOGLEVEL:logLevel} %{GREEDYDATA:logMessage}'] }
+  }
+}
+output {
+   elasticsearch {
+     hosts => "http://localhost:9200"
+     index => "demo-grok"
+  }
+
+stdout {}
+
+}
+```
+2. Exécution avec logstash
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/grok-example.conf
+curl -XGET '127.0.0.1:9200/demo-grok/_search?pretty' -d '{
+"_source": [
+"logLevel",
+"time",
+"logMessage"
+]
+}'
+```
+
+3. Modification du fichier sample.log 
+```bash
+55.12.32.134 GET /user/id/properties
+curl -XDELETE 'http://localhost:9200/demo-grok'
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/grok-example.conf
+curl -XGET '127.0.0.1:9200/demo-grok/_search?pretty' -d '{}'
+```
+
+"CHATGPT garde le retour et explique la différence avec celui d'arpès et pourquoi est-ce qu'il n'y a plus le message d'erreur _grokparsefailure"
+```json
+ {
+        "_index" : "demo-grok",
+        "_id" : "KgAwGZUBwxJnzEVAnyUn",
+        "_score" : 1.0,
+        "_source" : {
+          "@timestamp" : "2025-02-18T13:12:51.428397076Z",
+          "message" : "55.12.32.134 GET /user/id/properties",
+          "event" : {
+            "original" : "55.12.32.134 GET /user/id/properties"
+          },
+          "host" : {
+            "name" : "es8"
+          },
+          "log" : {
+            "file" : {
+              "path" : "/home/student/03-grok-examples/sample.log"
+            }
+          },
+          "@version" : "1",
+          "tags" : [
+            "_grokparsefailure"
+          ]
+        }
+      },
+```
 
 
+## Exemple 2
+
+4. Téléchargement d'un nouveau fichier de conf
+```bash
+wget http://media.sundog-soft.com/es/grok-example-02.conf
+sudo mv grok-example-02.conf /etc/logstash/conf.d/
+cd /etc/logstash/conf.d/
+```
+
+```bash
+input {
+  file {
+    path => "/home/student/03-grok-examples/sample.log"
+    start_position => "beginning"
+    sincedb_path => "/dev/null"
+  }
+}
+filter {
+  grok {
+    match => { "message" => [
+              '%{TIMESTAMP_ISO8601:time} %{LOGLEVEL:logLevel} %{GREEDYDATA:logMessage}',
+              '%{IP:clientIP} %{WORD:httpMethod} %{URIPATH:url}'
+              ] }
+}
+}
+output {
+   elasticsearch {
+     hosts => "http://localhost:9200"
+     index => "demo-grok-multiple"
+  }
+
+stdout {}
+
+}
+```
+
+5. Lancement avec logstash
+
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/grok-example-02.conf
+curl -XGET '127.0.0.1:9200/demo-grok-multiple/_search?pretty' -d '{
+"_source": {
+"excludes": [
+"@timestamp",
+"host",
+"path"
+]
+}
+}'
+```
+
+```json
+      {
+        "_index" : "demo-grok-multiple",
+        "_id" : "MwA2GZUBwxJnzEVAtiXG",
+        "_score" : 1.0,
+        "_source" : {
+          "message" : "55.12.32.134 GET /user/id/properties",
+          "event" : {
+            "original" : "55.12.32.134 GET /user/id/properties"
+          },
+          "url" : "/user/id/properties",
+          "httpMethod" : "GET",
+          "@version" : "1",
+          "log" : {
+            "file" : {
+              "path" : "/home/student/03-grok-examples/sample.log"
+            }
+          },
+          "clientIP" : "55.12.32.134"
+        }
+      },
+```
+
+Et voici le retour
+"CHATGPT explique la différence entre les 2"
+
+# Vidéo 13 : Logstash Grok Examples for Common Log Formats
 
 
+1. Installation de Git
+```bash
+sudo apt update && sudo apt install git
+sudo git clone https://github.com/coralogix-resources/logstash.git /etc/logstash/conf.d/logstash
+```
 
+Suivre les commandes sur cette URL 
 
+"Note CHATGPT : Garde cette URL Dans la doc ne la supprime pas"
 
+http://media.sundog-soft.com/es/grok.txt
 
+2. Dans le grok debugger
 
+Le grok pattern :  
+```
+%{IPORHOST:remote_ip} - %{DATA:user_name} \[%{HTTPDATE:access_time}\] \"%{WORD:http_method} %{DATA:url} HTTP/%{NUMBER:http_version}\" %{NUMBER:response_code} %{NUMBER:body_sent_bytes} \"%{DATA:referrer}\" \"%{DATA:agent}\"
+```
+Le sample :  
+```
+73.44.199.53 - - [01/Jun/2020:15:49:10 +0000] "GET /blog/join-in-mongodb/?relatedposts=1 HTTP/1.1" 200 131 "https://www.techstuds.com/blog/join-in-mongodb/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.61 Safari/537.36"
+```
 
+Et nous avons l'output :  
+```
+[
+  {
+    "remote_ip": "73.44.199.53",
+    "user_name": "-",
+    "access_time": "01/Jun/2020:15:49:10 +0000",
+    "http_method": "GET",
+    "url": "/blog/join-in-mongodb/?relatedposts=1",
+    "http_version": 1.1,
+    "response_code": 200,
+    "body_sent_bytes": 131,
+    "referrer": "https://www.techstuds.com/blog/join-in-mongodb/",
+    "agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.61 Safari/537.36"
+  }
+]
+```
 
+3. Lancer logstash
 
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/logstash/nginx/nginx-access-final.conf
+```
 
+4. Afficher avec elasticsearch
 
+```bash
+curl -XGET "http://localhost:9200/nginx-access-logs-02/_search?pretty" -d'{
+  "size": 1, 
+  "track_total_hits": true,
+  "query": {
+    "bool": {
+      "must_not": [
+        {
+          "term": {
+            "tags.keyword": "_grokparsefailure"
+          }
+        }
+      ]
+    }
+  }
+}'
+```
+"CHATGPT Explique"
+```json
+{
+  "took" : 103,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 995,
+      "relation" : "eq"
+    },
+    "max_score" : 0.0,
+    "hits" : [
+      {
+        "_index" : "nginx-access-logs-02",
+        "_id" : "WgBUGZUBwxJnzEVAwiV2",
+        "_score" : 0.0,
+        "_source" : {
+          "http_method" : "GET",
+          "url" : "/assets/img/company.jpg",
+          "@version" : "1",
+          "access_time" : "01/Jun/2020:06:35:23 +0000",
+          "event" : {
+            "original" : "69.5.90.115 - - [01/Jun/2020:06:35:23 +0000] \"GET /assets/img/company.jpg HTTP/1.1\" 200 67814 \"https://www.techstuds.com/\" \"Mozilla/5.0 (Linux; Android 6.0.1; Redmi Note 3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/81.0.4044.138 Mobile Safari/537.36\""
+          },
+          "user_name" : "-",
+          "response_code" : "200",
+          "http_version" : "1.1",
+          "referrer" : "https://www.techstuds.com/",
+          "agent" : "Mozilla/5.0 (Linux; Android 6.0.1; Redmi Note 3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/81.0.4044.138 Mobile Safari/537.36",
+          "log" : {
+            "file" : {
+              "path" : "/etc/logstash/conf.d/logstash/nginx/access.log"
+            }
+          },
+          "host" : {
+            "name" : "es8"
+          },
+          "remote_ip" : "69.5.90.115",
+          "@timestamp" : "2025-02-18T13:52:19.074889261Z",
+          "body_sent_bytes" : "67814",
+          "read_timestamp" : "2025-02-18T13:52:19.074889261Z"
+        }
+      }
+    ]
+  }
+}
+```
 
+5. Changement de fichier avec `iis-final-working.conf`
 
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/logstash/iis/iis-final-working.conf
 
+curl -XGET "http://localhost:9200/iis-log/_search?pretty" -d'{
+  "size": 1, 
+  "track_total_hits": true,
+  "query": {
+    "bool": {
+      "must_not": [
+        {
+          "term": {
+            "tags.keyword": "_grokparsefailure"
+          }
+        }
+      ]
+    }
+  }
+}'
+
+```
+
+Et ainsi de suite pour :  
+* IIS LOGS
+*
+*
+*
 
 
 
