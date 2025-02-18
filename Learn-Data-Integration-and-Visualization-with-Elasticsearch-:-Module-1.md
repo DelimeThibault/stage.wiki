@@ -970,7 +970,6 @@ Et voici le retour
 
 # Vidéo 13 : Logstash Grok Examples for Common Log Formats
 
-
 1. Installation de Git
 ```bash
 sudo apt update && sudo apt install git
@@ -1116,26 +1115,233 @@ curl -XGET "http://localhost:9200/iis-log/_search?pretty" -d'{
 
 Et ainsi de suite pour :  
 * IIS LOGS
-*
-*
-*
+* MONGODB LOGS
+* USER AGENT MAPPING AND IP TO GEO LOCATION MAPPING IN LOGS
+* ELASTICSEARCH LOGS
+* ELASTICSEARCH SLOW LOGS
+* AWS ELASTIC LOAD BALANCER
+* AWS APPLICATION LOAD BALANCER
+* AWS CLOUDFRONT
 
 
+# Vidéo 14 : Logstasth Input Plug-Ins-Part 1 : Heartbeat
+"ChatGPT Explique brièevement comme d'habitude ce qu'est Heartbeat"
+```bash
+sudo git clone https://github.com/coralogix-resources/logstash-input-plugins.git /etc/logstash/conf.d/logstash-input-plugins
+```
 
+Dans le fichier conf : 
+```bash
+input {
+  heartbeat {
+    message => "ok"
+    interval => 5
+    type => "heartbeat"
+  }
+}
 
+output {
+  if [type] == "heartbeat" {
+     elasticsearch {
+     hosts => "http://localhost:9200"
+     index => "heartbeat"
+         }
+  }
+ stdout {
+  codec => "rubydebug"
+  }
+```
 
+Exécuter avec logstash et l'afficher avec elasticsearch
 
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/logstash-input-plugins/heartbeat/heartbeat.conf
+curl -XGET 127.0.0.1:9200/heartbeat/_search?pretty -d '{"size": 1}'
+```
 
+Le retour :  
+```json
+{
+  "took" : 28,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 10,
+      "relation" : "eq"
+    },
+    "max_score" : 1.0,
+    "hits" : [
+      {
+        "_index" : "heartbeat",
+        "_id" : "qwBzGZUBwxJnzEVANSkI",
+        "_score" : 1.0,
+        "_source" : {
+          "message" : "ok",
+          "@version" : "1",
+          "@timestamp" : "2025-02-18T14:25:35.180531288Z",
+          "host" : {
+            "name" : "es8"
+          },
+          "type" : "heartbeat"
+        }
+      }
+    ]
+  }
+}
+```
 
+# Vidéo 15 : Logstash Input Plug-Ins-Parts 2: Generator Input and Dead Letter Queue
+"CHATGPT Explique ce qu'est-ce generator. Pourquoi l'utliser. également le principe de dead letter queue"
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/logstash-input-plugins/generator/generator.conf
+curl -XGET 127.0.0.1:9200/generator/_search?pretty -d '{"size": 1}'
+```
 
+```json
+{
+  "took" : 4,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 7126,
+      "relation" : "eq"
+    },
+    "max_score" : 1.0,
+    "hits" : [
+      {
+        "_index" : "generator",
+        "_id" : "kQB6GZUBwxJnzEVA4C_5",
+        "_score" : 1.0,
+        "_source" : {
+          "@timestamp" : "2025-02-18T14:33:56.869460925Z",
+          "host" : {
+            "name" : "es8"
+          },
+          "last_name" : "Tarn",
+          "gender" : "Male",
+          "email" : "ftarn0@go.com",
+          "@version" : "1",
+          "id" : 1,
+          "event" : {
+            "original" : "{\"id\": 1,\"first_name\": \"Ford\",\"last_name\": \"Tarn\",\"email\": \"ftarn0@go.com\",\"gender\": \"Male\",\"ip_address\": \"112.29.200.6\"}",
+            "sequence" : 750
+          },
+          "first_name" : "Ford",
+          "ip_address" : "112.29.200.6"
+        }
+      }
+    ]
+  }
+}
+```
 
+```bash
+mkdir /home/student/dlq
+sudo chown -R logstash:logstash /home/student/dlq
+sudo nano /etc/logstash/logstash.yml
+```
 
+Mettre de false à true le dead_letter_queue.enable et mettre le chemin : 
 
+```yml
+dead_letter_queue.enable : true
+path.dead_letter_queue: /home/student/dlq
+```
 
+```bash
+sudo /usr/share/logstash/bin/logstash --path.settings /etc/logstash -f /etc/logstash/conf.d/logstash-input-plugins/dead-letter-queue/dlq-data-01-ingest.conf
+```
 
+```bash
+curl -XGET 127.0.0.1:9200/dlq-sample-data/_search?pretty=true -d '{"track_total_hits": true, "size": 0}'
+```
+```json
+{
+  "took" : 46,
+  "timed_out" : false,
+  "terminated_early" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 10,
+      "relation" : "eq"
+    },
+    "max_score" : null,
+    "hits" : [ ]
+  }
+}
+```
 
+```bash
+sudo /usr/share/logstash/bin/logstash --path.settings /etc/logstash -f /etc/logstash/conf.d/logstash-input-plugins/dead-letter-queue/dlq.conf
+curl -XGET 127.0.0.1:9200/dlq-01/_search?pretty=true -d '{"size": 1}'
+```
+```json
+{
+  "took" : 2,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : {
+      "value" : 10,
+      "relation" : "eq"
+    },
+    "max_score" : 1.0,
+    "hits" : [
+      {
+        "_index" : "dlq-01",
+        "_id" : "ogCQGZUBwxJnzEVAnkXO",
+        "_score" : 1.0,
+        "_source" : {
+          "full_name" : "Gayle Terrell",
+          "log" : {
+            "file" : {
+              "path" : "/etc/logstash/conf.d/logstash-input-plugins/dead-letter-queue/sample-data-dlq.json"
+            }
+          },
+          "host" : {
+            "name" : "es8"
+          },
+          "message" : "{\"age\":true,\"full_name\":\"Gayle Terrell\",\"gender\":\"Female\"}",
+          "@timestamp" : "2025-02-18T14:51:13.966799615Z",
+          "gender" : "Female",
+          "@version" : "1",
+          "age" : true,
+          "event" : {
+            "original" : "{\"age\":true,\"full_name\":\"Gayle Terrell\",\"gender\":\"Female\"}"
+          }
+        }
+      }
+    ]
+  }
+}
+```
 
+# Vidéo 16 : Logstash Input Plug-Ins-Part 3 : HTTP Poller
 
+# Vidéo 18 : Syslog with Logstash Deep Dive
 
 
 
