@@ -243,7 +243,600 @@ curl -XGET 127.0.0.1:9200/tags/_search?pretty
 ```
 Ce script permet d'importer les données de `tags.csv` en enrichissant chaque enregistrement avec le titre correspondant (récupéré depuis `movies.csv`) et de les indexer dans Elasticsearch sous le nouvel index "tags".
 
-# Vidéo 4 : Introducing Logstash
+# Vidéo 5 : Installing Logstash
+
+
+1. Télécharger un fichier de log pour l'exemple
+
+```bash
+sudo wget media.sundog-soft.com/es/access_log
+```
+
+2. Télécharger logstash
+
+```bash
+sudo apt install openjdk-8-jre-headless
+sudo apt-get update && sudo apt-get install logstash
+```
+
+3. Changer le fichier de configuration 
+
+```bash
+sudo nano /etc/logstash/conf.d/logstash.conf
+```
+
+```bash
+input {
+    file {
+        path => "/home/student/access_log"
+            start_position => "beginning"
+    }
+}
+
+filter {
+    grok {
+        match => { "message" => "%{COMBINEDAPACHELOG}" }
+    }
+    date {
+        match => [ "timestamp", "dd/MMM/yyyy:HH:mm:ss Z" ]
+    }
+}
+
+output {
+    elasticsearch {
+        hosts => ["localhost:9200"]
+    }
+    stdout {
+        codec => rubydebug
+    }
+}
+```
+
+# Vidéo 6 : Running Logstash
+
+```bash
+cd /usr/share/logstash/
+sudo bin/logstash -f /etc/logstash/conf.d/logstash.conf
+```
+Les logs vont défiler. Il faut attendre que ça se finisse. Ctrl+C pour quitter et nous pouvons voir avec une requête elasticsearch "CHATGPT reformule pour dire concrêtement ce que fait cette commande"
+
+```bash
+curl -XGET 127.0.0.1:9200/_cat/indices?v
+```
+Nous pouvons voir ici "CHAPTGPT ??"
+
+```bash
+curl -XGET '127.0.0.1:9200/.ds-logs-generic-default-2025.02.18-000001/_search?pretty'
+```
+
+Vidéo 7 : How to Export Data from MySQL to Elasticsearch with Logstash
+
+1. Installation de MySQL  
+```bash
+sudo apt-get update
+sudo apt-get install mysql-server
+```
+
+2. Installer le fichier data
+```bash
+wget http://files.grouplens.org/datasets/movielens/ml-100k.zip
+unzip ml-100k.zip
+```
+
+3. Commencer à travailler avec MySQL
+
+```bash
+sudo mysql --local-infile=1 -u root -p
+```
+
+```sql
+CREATE DATABASE movielens;
+Query OK, 1 row affected (0,01 sec)
+
+mysql> CREATE TABLE movielens.movies (
+    -> movieID INT PRIMARY KEY NOT NULL,
+    -> title TEXT,
+    -> releaseDate DATE
+    -> );
+Query OK, 0 rows affected (0,03 sec)
+
+mysql> set global local_infile=true;
+Query OK, 0 rows affected (0,00 sec)
+
+mysql> LOAD DATA LOCAL INFILE 'ml-100k/u.item' INTO TABLE movielens.movies CHARACTER SET latin1 FIELDS TERMINATED BY '|'
+    -> (movieID, title, @var3)
+    -> set releaseDate = STR_TO_DATE(@var3, '%d-%M-%Y');
+USE movielens;
+ SELECT * FROM movies WHERE title LIKE 'Star%';
++---------+------------------------------------------------+-------------+
+| movieID | title                                          | releaseDate |
++---------+------------------------------------------------+-------------+
+|      50 | Star Wars (1977)                               | 1977-01-01  |
+|      62 | Stargate (1994)                                | 1994-01-01  |
+|     222 | Star Trek: First Contact (1996)                | 1996-11-22  |
+|     227 | Star Trek VI: The Undiscovered Country (1991)  | 1991-01-01  |
+|     228 | Star Trek: The Wrath of Khan (1982)            | 1982-01-01  |
+|     229 | Star Trek III: The Search for Spock (1984)     | 1984-01-01  |
+|     230 | Star Trek IV: The Voyage Home (1986)           | 1986-01-01  |
+|     271 | Starship Troopers (1997)                       | 1997-01-01  |
+|     380 | Star Trek: Generations (1994)                  | 1994-01-01  |
+|     449 | Star Trek: The Motion Picture (1979)           | 1979-01-01  |
+|     450 | Star Trek V: The Final Frontier (1989)         | 1989-01-01  |
+|    1068 | Star Maker, The (Uomo delle stelle, L') (1995) | 1996-03-01  |
+|    1265 | Star Maps (1997)                               | 1997-01-01  |
+|    1293 | Star Kid (1997)                                | 1998-01-16  |
+|    1464 | Stars Fell on Henrietta, The (1995)            | 1995-01-01  |
++---------+------------------------------------------------+-------------+
+```
+
+# Vidéo 8 : How to Connect MySQL to Elasticsearch Using Logstash
+
+1. Télécharger le "CHAPTGPT complète" et l'unzip
+```bash
+wget https://dev.mysql.com/get/Downloads/Connector-J/mysql-connector-j-9.2.0.zip
+unzip mysql-connector-j-9.2.0.zip
+```
+
+2. Modifier le fichier de conf
+```bash 
+sudo nano /etc/logstash/conf.d/mysql.conf
+```
+```conf
+input {
+    jdbc {
+        jdbc_connection_string => "jdbc:mysql://localhost:3306/movielens"
+        jdbc_user => "student"
+        jdbc_password => "thib"
+        jdbc_driver_library => "/home/student/mysql-connector-j-9.2.0/mysql-connector-j-9.2.0.jar"
+        jdbc_driver_class => "com.mysql.jdbc.Driver"
+        statement => "SELECT * FROM movies"
+    }
+}
+
+output {
+    stdout { codec => json_lines }
+    elasticsearch {
+        hosts => ["localhost:9200"]
+        index => "movielens-sql"
+    }
+}
+```
+
+3. Connexion SQL et création du compte student
+
+```bash
+sudo mysql -uroot -p
+```
+
+```sql
+CREATE USER 'student'@'localhost' IDENTIFIED BY 'thib';
+GRANT ALL PRIVILEGES ON *.* TO 'student'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+4. Lancement de logstash 
+
+```bash
+cd /usr/share/logstash
+sudo bin/logstash -f /etc/logstash/conf.d/mysql.conf
+```
+"CHATGPT Explique en quoi est-ce utile d'utiliser logstash. De comment est-ce qu'il fonctionne (fichier de conf) un peu tout. Fait un résumé complet pour un débutant qui apprant à l'utiliser et qui ne sait pas trop comment ça marche et comment pourquoi est-ce bien de l'utiliser"
+Nous pouvons voir les films défiler si ça fonctionne correctement
+
+5. Afficher les données dans elasticsearch
+
+```bash
+curl -XGET 'localhost:9200/movielens-sql/_search?q=title:Star&pretty'
+```
+
+# Vidéo 9 : Importing Comma Separated Values (CSV) Data with Logstash
+## Exercice
+
+1. Importer le fichier CSV
+```bash
+mkdir -p /home/student/csv-data
+cd /home/student/csv-data && { curl -O https://raw.githubusercontent.com/coralogix-resources/elk-course-samples/master/csv-schema-short-numerical.csv ; cd -; }
+```
+
+2. Importer le fichier conf
+```bash
+sudo wget -P /etc/logstash/conf.d https://raw.githubusercontent.com/coralogix-resources/elk-course-samples/master/csv-read.conf
+```
+
+Voici à quoi ressemble le fichier de conf "CHATGPT Garde le fichier de conf dans la doc et explique le !" 
+
+```bash
+input {
+  file {
+    path => "/home/student/csv-data/csv-schema-short-numerical.csv"
+    start_position => "beginning"
+    sincedb_path => "/dev/null"
+  }
+}
+filter {
+  csv {
+      separator => ","
+      skip_header => "true"
+      columns => ["id","timestamp","paymentType","name","gender","ip_address","purpose","country","age"]
+  }
+}
+output {
+   elasticsearch {
+     hosts => "http://localhost:9200"
+     index => "demo-csv"
+  }
+
+stdout {}
+```
+
+3. Lancer "ChatGPT Complète" et afficher avec elasticsearch
+
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/csv-read.conf
+CTRL+C pour quitter Logstash
+curl -XGET 127.0.0.1:9200/demo-csv/_search?pretty
+```
+
+Voici à quoi ressemble le document :  "CHATGTP Garde le dans la doc pour comparer avec après"
+```json
+{
+        "_index" : "demo-csv",
+        "_id" : "BACaGJUBwxJnzEVAgiVt",
+        "_score" : 1.0,
+        "_source" : {
+          "message" : "4,2019-07-05T22:58:10Z,Mastercard,Thornie Harbor,Male,196.160.55.198,Toys,Poland,51\r",
+          "timestamp" : "2019-07-05T22:58:10Z",
+          "id" : "4",
+          "gender" : "Male",
+          "log" : {
+            "file" : {
+              "path" : "/home/student/csv-data/csv-schema-short-numerical.csv"
+            }
+          },
+          "country" : "Poland",
+          "purpose" : "Toys",
+          "ip_address" : "196.160.55.198",
+          "@version" : "1",
+          "@timestamp" : "2025-02-18T10:28:53.682592423Z",
+          "age" : "51",
+          "paymentType" : "Mastercard",
+          "event" : {
+            "original" : "4,2019-07-05T22:58:10Z,Mastercard,Thornie Harbor,Male,196.160.55.198,Toys,Poland,51\r"
+          },
+          "name" : "Thornie Harbor",
+          "host" : {
+            "name" : "es8"
+          }
+```
+
+4. Télécharger un fichier de conf pour un autre exemple
+```bash
+sudo wget -P /etc/logstash/conf.d https://raw.githubusercontent.com/coralogix-resources/elk-course-samples/master/csv-read-drop.conf
+```
+Et voici le fichier de conf "CHATGPT Garde le dans la doc également et explique la différence entre celui-la et le précédent et explique pourquoi est-ce mieux."
+```bash
+input {
+  file {
+    path => "/home/student/csv-data/csv-schema-short-numerical.csv"
+    start_position => "beginning"
+    sincedb_path => "/dev/null"
+  }
+}
+filter {
+  csv {
+      separator => ","
+      skip_header => "true"
+      columns => ["id","timestamp","paymentType","name","gender","ip_address","purpose","country","age"]
+  }
+  mutate {
+      convert => {
+          age => "integer"
+      }
+          remove_field => ["message","@timestamp","path","host","@version"]
+  }
+}
+output {
+   elasticsearch {
+     hosts => "http://localhost:9200"
+     index => "demo-csv-drop"
+  }
+
+stdout {}
+
+}
+```
+
+5. Relancer logstash avec le nouveau fichier de configuration et l'afficher avec elasticsearch
+
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/csv-read-drop.conf
+curl -XGET 127.0.0.1:9200/demo-csv-drop/_search?pretty
+```
+
+Voici à quoi ressemble le document : "CHATGPT Compare ce qu'il y avait avec avant. Poruqoi est-ce que c'est mieux mtn ?"
+```json
+{
+        "_index" : "demo-csv-drop",
+        "_id" : "BgCiGJUBwxJnzEVAhyWC",
+        "_score" : 1.0,
+        "_source" : {
+          "purpose" : "Computers",
+          "event" : {
+            "original" : "3,2019-10-07T03:52:52Z,Amex,Michaella Gerrietz,Female,208.21.209.84,Computers,Thailand,32\r"
+          },
+          "gender" : "Female",
+          "ip_address" : "208.21.209.84",
+          "log" : {
+            "file" : {
+              "path" : "/home/student/csv-data/csv-schema-short-numerical.csv"
+            }
+          },
+          "timestamp" : "2019-10-07T03:52:52Z",
+          "name" : "Michaella Gerrietz",
+          "id" : "3",
+          "country" : "Thailand",
+          "age" : 32,
+          "paymentType" : "Amex"
+        }
+```
+
+```bash
+curl -XGET 127.0.0.1:9200/demo-csv-drop/_mapping/field/age?pretty
+```
+
+# Vidéo 10 : Importing JavaScript Object Notation (JSON) Data with Logstash
+
+1. Télécharger un fichier de log
+```bash
+mkdir json-data
+wget http://media.sundog-soft.com/es/sample-json.log
+```
+
+2. Créer un fichier de conf pour ce fichier de log
+```bash
+cd /etc/logstash/conf.d
+sudo nano json-read.conf
+```
+
+3. Ajouter la config 
+```bash
+input {
+    file {
+        start_position => "beginning"
+            path => "/home/student/json-data/sample-json.log"
+        sincedb_path => "/dev/null"
+    }
+}
+
+filter {
+    json {
+        source => "message"
+    }
+}
+
+output {
+    elasticsearch {
+        hosts => "http://localhost:9200"
+        index => "demo-json"
+    }
+    stdout {}
+}
+```
+
+4. Lancer logstash et l'afficher avec elasticsearch
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/json-read.conf
+curl -XGET 127.0.0.1:9200/demo-json/_search?pretty
+```
+
+5. Modification du fichier json-drop.conf
+```bash
+sudo cp json-read.conf json-drop.conf
+sudo nano json-drop.conf
+```
+"CHATGPT explique la différence"
+```bash
+input {
+    file {
+        start_position => "beginning"
+        path => "/home/student/json-data/sample-json.log"
+        sincedb_path => "/dev/null"
+    }
+}
+
+filter {
+    json {
+        source => "message"
+    }
+
+    if [paymentType] == "Mastercard" {
+        drop {}
+    }
+    mutate {
+        remove_field => ["message", "@timestamp", "path", "host", "@version"]
+    }
+}
+
+output {
+    elasticsearch {
+        hosts => "http://localhost:9200"
+        index => "demo-json-drop"
+    }
+    stdout {}
+}
+```
+6. Relancer logstash avec le nouveau fichier de configuration et l'afficher avec elasticsearch
+"CHATGPT Qu'est-ce qu'il ya de différent : explique"
+
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/json-drop.conf
+curl -XGET 127.0.0.1:9200/demo-json-drop/_search?pretty
+```
+
+7. Nouvel exemple => Nouveau fichier de log
+
+```bash
+cd ~
+cd json-data
+wget http://media.sundog-soft.com/es/sample-json-split.log
+```
+
+8. Nouveau fichier de configuration
+
+```bash
+cd /etc/logstash/conf.d/
+sudo nano json-split.conf
+```
+
+```bash
+input {
+    file {
+        #type => "json"
+        start_position => "beginning"
+        path => "/home/student/json-data/sample-json-split.log"
+        sincedb_path => "/dev/null"
+    }
+}
+
+filter {
+    json {
+        source => "message"
+    }
+    split {
+        field => "[pastEvents]"
+    }
+    mutate {
+        remove_field => ["message", "@timestamp", "path", "host", "@version"]
+    }
+}
+
+output {
+    elasticsearch {
+        hosts => "http://localhost:9200"
+        index => "demo-json-split"
+    }
+    stdout {}
+}
+```
+6. Relancer logstash avec le nouveau fichier de configuration et l'afficher avec elasticsearch
+
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/json-split.conf
+curl -XGET 127.0.0.1:9200/demo-json-split/_search?pretty
+```
+
+7. nouvelle version
+
+```bash
+sudo cp json-split.conf json-split-structured.conf
+sudo nano json-split-structured.conf
+```
+
+Le fichier config avec la nouvelle structuration "CHATGPT Explique la différence"
+```bash
+input {
+    file {
+        #type => "json"
+        start_position => "beginning"
+        path => "/home/student/json-data/sample-json-split.log"
+        sincedb_path => "/dev/null"
+    }
+}
+
+filter {
+    json {
+        source => "message"
+    }
+    split {
+        field => "[pastEvents]"
+    }
+    mutate {
+        add_field => {
+            "eventId" => "%{[pastEvents][eventId]}"
+            "transactionId" => "%{[pastEvents][transactionId]}"
+        }
+        remove_field => ["message", "@timestamp", "path", "host", "@version", "pastEvents"]
+    }
+}
+
+output {
+    elasticsearch {
+        hosts => "http://localhost:9200"
+        index => "demo-json-split-structured"
+    }
+    stdout {}
+}
+```
+
+8. Relancer logstash avec le nouveau fichier de configuration et l'afficher avec elasticsearch
+
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/json-split-structured.conf
+curl -XGET 127.0.0.1:9200/demo-json-split-structured/_search?pretty
+```
+Voici le retour 
+
+```json
+"_source" : {
+          "id" : 5,
+          "timestamp" : "2020-02-18T12:27:35Z",
+          "eventId" : "10",
+          "transactionId" : "55154-3330",
+          "event" : {
+            "original" : "{\"id\":5,\"timestamp\":\"2020-02-18T12:27:35Z\",\"paymentType\":\"Visa\",\"name\":\"Betteanne Diament\",\"gender\":\"Female\",\"ip_address\":\"159.148.102.98\",\"purpose\":\"Computers\",\"country\":\"Brazil\",\"pastEvents\":[{\"eventId\":9,\"transactionId\":\"76436-101\"},{\"eventId\":10,\"transactionId\":\"55154-3330\"}],\"age\":41}"
+          },
+          "gender" : "Female",
+          "country" : "Brazil",
+          "log" : {
+            "file" : {
+              "path" : "/home/student/json-data/sample-json-split.log"
+            }
+          },
+          "name" : "Betteanne Diament",
+          "paymentType" : "Visa",
+          "purpose" : "Computers",
+          "age" : 41,
+          "ip_address" : "159.148.102.98"
+        }
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
