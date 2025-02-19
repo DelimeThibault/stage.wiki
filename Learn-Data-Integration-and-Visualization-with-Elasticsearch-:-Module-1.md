@@ -1343,9 +1343,235 @@ curl -XGET 127.0.0.1:9200/dlq-01/_search?pretty=true -d '{"size": 1}'
 
 # Vidéo 18 : Syslog with Logstash Deep Dive
 
+1. Modification du fichier 50-default.conf et ajouter l'adresse IP local avec le port 10514
+```bash
+sudo nano /etc/rsyslog.d/50-default.conf
+
+#  Default rules for rsyslog.
+#
+#                       For more information see rsyslog.conf(5) and /etc/rsyslog.conf
+
+#
+*.*                             @@127.0.0.1:10514
+# First some standard log files.  Log by facility.
+#
+auth,authpriv.*                 /var/log/auth.log
+*.*;auth,authpriv.none          -/var/log/syslog
+#cron.*                         /var/log/cron.log
+#daemon.*                       -/var/log/daemon.log
+kern.*                          -/var/log/kern.log
+#lpr.*                          -/var/log/lpr.log
+mail.*                          -/var/log/mail.log
+#user.*                         -/var/log/user.log
+
+#
+# Logging for the mail system.  Split it up so that
+# it is easy to write scripts to parse these files.
+#
+#mail.info                      -/var/log/mail.info
+#mail.warn                      -/var/log/mail.warn
+mail.err                        /var/log/mail.err
+
+#
+# Some "catch-all" log files.
+#
+#*.=debug;\
+#       auth,authpriv.none;\
+#       news.none;mail.none     -/var/log/debug
+#*.=info;*.=notice;*.=warn;\
+#       auth,authpriv.none;\
+#       cron,daemon.none;\
+#       mail,news.none          -/var/log/messages
+
+#
+# Emergencies are sent to everybody logged in.
+#
+*.emerg                         :omusrmsg:*
+
+#
+# I like to have messages displayed on the console, but only on a virtual
+# console I usually leave idle.
+#
+#daemon,mail.*;\
+#       news.=crit;news.=err;news.=notice;\
+#       *.=debug;*.=info;\
+#       *.=notice;*.=warn       /dev/tty8
+
+```
+
+2. Redémarrer le système de log `rsyslog` et télécharger un nouveau fichier de log à partir de github
+```bash
+sudo systemctl restart rsyslog.service
+sudo git clone https://github.com/coralogix-resources/logstash-syslog.git /etc/logstash/conf.d/logstash-syslog
+```
+
+3. Créer un grok pattern
+```bash
+sudo grep "systemd" /var/log/syslog
+```
+
+Copier une ligne et en faire un grok pattern.
+
+4. Configurer le fichier conf
+```bash
+sudo nano /etc/logstash/conf.d/logstash-syslog/syslog-tcp-forward.conf
+et ajout du bon grok pattern.
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/logstash-syslog/syslog-tcp-forward.conf
+```
+
+5. On peut voir en temps réel les logs
+```bash
+sudo ls
+```
+
+On peut voir en temps réel les logs défiler.
+
+6. Pour l'avoir avec elasticsearch 
+
+```bash
+sudo /usr/share/logstash/bin/logstash -f /etc/logstash/conf.d/logstash-syslog/syslog-monitoring-syslog.conf
+curl -XGET 127.0.0.1:9200/syslog-monitor/_search?pretty -d '{"size: 1"}'
+```
+
+# Vidéo 19 : Elasticsearch and Kafta - Part 1
+
+"CHATGPT explique rapidement (comme d'habitude qu'est-ce Kafta et pq l'utiliser avec elasticsearch)"
+
+1. Télécharger le package Kafta
+```
+wget https://dlcdn.apache.org/kafka/3.9.0/kafka_2.13-3.9.0.tgz
+tar -xvf kafka_2.13-3.9.0.tgz
+```
+
+2. "CHATGPT : Qu'est-ce que j'ai fait. J'ai lancer zookeper, qu'est-ce que c'est explique"
+Lancement du service
+```bash
+cd kafka_2.13-3.9.0/
+sudo bin/zookeeper-server-start.sh config/zookeeper.properties
+```
+
+3. "CHATGPT : ??"
+
+Dans un autre terminal : lancement d'un autre service 
+```bash
+cd kafka_2.13-3.9.0/
+sudo bin/kafka-server-start.sh config/server.properties
+```
+
+4. "CHATGPT idem, créer le titre et explique"
+```bash
+sudo bin/kafka-topics.sh --create --bootstrap-server localhost:9092 --replication-factor 1 --partitions 1 --topic kafka--logs
+```
+
+# Vidéo 20 : Elasticsearch and Kafka - Part 2
+"ChatGTP Explique brièvement la vidéo ne rentre pas dans les détails. et ne l'exercice n'est pas complet du tout
+## Intégration : 
+```
+input {
+    kafka {
+        bootstrap_servers => "localhost:9092"
+        topics => ["kafka-logs"]    
+    }
+}
+```
+
+```bash
+sudo apt-get install zookeeperd
+tar -xvf kafka_2.13-3.9.0.tgz.1
+cd kafka_2.13-3.9.0.tgz
+sudo bin/kafka-server-start.sh config/server.properties
+```
+
+4. "CHATGPT idem, créer le titre et explique"
+```bash
+sudo bin/kafka-topics.sh --create --zookeeper localhost:2181 --replication-factor 1 --partitions 1 --topic kafka--logs
+```
+
+# Vidéo 21 : Elasticsearch and Apache Spark - Part 1
+
+## Qu'est-ce que Apache Spark
+
+* "A fast and general engine for a large-scale data processing"
+* A faster alternative to mapreduce
+* Spark applications are written in jave, scala, python, or r
+* supports sql, streaming, machine learking and graph processing
+
+Flink is nipping at spark's heels, and can also integrate with elasticsearch
 
 
+1. Télécharger Apache Spark
+```bash
+wget https://dlcdn.apache.org/spark/spark-3.5.4/spark-3.5.4-bin-hadoop3.tgz
+tar -xvf spark-3.5.4-bin-hadoop3.tgz
+```
 
+2. Télécharger un fichier csv
+```bash
+wget http://media.sundog-soft.com/es/fakefriends.csv
+```
+
+3. Entrer dans Spark
+```bash
+./spark-3.5.4-bin-hadoop3/bin/spark-shell --packages org.elasticsearch:elasticsearch-spark-30_2.12:8.2.1
+```
+
+# Vidéo 22 : Elasticsearch and Apache Spark - Part 2
+
+1. Importer un package et "CHATgpt complète le titre"
+```bash
+import org.elasticsearch.spark.sql._
+case class Person(ID:Int, name:String, age:Int, numFriends:Int)
+
+def mapper(line:String): Person = {
+    val fields = line.split(',')
+    val person:Person = Person(fields(0).toInt, fields(1), fields(2).toInt, fields(3).toInt)
+    return person
+    }
+```
+
+2. Importer un packet "ChatGPT complète"
+```bash
+import spark.implicits._
+val lines = spark.sparkContext.textFile("fakefriends.csv")
+
+val people = lines.map(mapper).toDF()
+
+people.saveToEs("spark-friends")
+```
+
+3. L'afficher sur elasticsearch
+
+```bash
+curl -XGET 127.0.0.1:9200/spark-friends/_search?pretty
+```
+
+# Vidéo 23 : (Exercise) Importing Data with Spark
+
+```bash
+./spark-3.5.4-bin-hadoop3/bin/spark-shell --packages org.elasticsearch:elasticsearch-spark-30_2.12:8.2.1
+
+import org.elasticsearch.spark.sql._
+
+case class Rating(userID:Int, movieID:Int, rating:Float, timestamp:Int)
+
+def mapper(line:String): Rating = {
+    val fields = line.split(',')
+    val rating:Rating = Rating(fields(0).toInt, fields(1).toInt, fields(2).toFloat, fields(3).toInt)    
+    return rating
+}
+
+import spark.implicits._
+val lines = spark.sparkContext.textFile("ml-latest-small/ratings.csv")
+val header = lines.first()
+val data = lines.filter(row => row != header)
+val ratings= data.map(mapper).toDF()
+
+ratings.saveToEs("ratings")
+```
+
+```bash
+curl -XGET 127.0.0.1:9200/ratings/_search?pretty
+```
 
 
 
