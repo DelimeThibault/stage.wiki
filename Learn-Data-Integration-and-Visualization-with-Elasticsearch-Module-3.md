@@ -57,11 +57,49 @@ stress --vm 5 --timeout 180
 ```
 "CHATGPT explique aussi"
 
+# Vidéo 7 : Using the Kibana Canvas
+
+1. Télécharger le fichier log
+```bash
+wget https://raw.githubusercontent.com/elastic/examples/master/Common%20Data%20Formats/nginx_json_logs/nginx_json_logs
+
+```
+
+2. "ChatGPT ??"
+```bash
+awk '{print "{\"index\":{}}\n" $0}' nginx_json_logs > nginx_json_logs_bulk
+```
+3. Mettre des settings dans elasticsearch "GPT reformule et corrige comme d'habitude"
+```bash
+curl --request PUT "http://localhost:9200/nginx" \
+-d '{
+   "settings": {
+       "number_of_shards": 1,
+       "number_of_replicas": 0
+   },
+   "mappings": {
+       "properties": {
+           "time": {"type":"date","format":"dd/MMM/yyyy:HH:mm:ss Z"},
+           "response": {"type":"keyword"}
+       }
+   }
+}'
+```
+
+4. "ChatGPT ??"
+```bash
+/usr/bin/curl --silent --request POST 'http://localhost:9200/nginx/_bulk' \
+--header 'Content-Type: application/x-ndjson' \
+--data-binary '@nginx_json_logs_bulk' | jq '.errors'
+```
+
+Le retour doit être false "GPT explique pourquoi brièvement comme d'habitude"
+
+5. Aller dans kibana > Dev Tools (127.0.0.1:5601)
 
 
-
-
-
+# Vidéo 8 : Elasticsearch And Apache Hadoop
+"GPT explique ce qu'est Hadoop brièvement"
 
 
 
