@@ -99,7 +99,8 @@ Le retour doit être false "GPT explique pourquoi brièvement comme d'habitude"
 
 
 # Vidéo 8 : Elasticsearch And Apache Hadoop
-"GPT explique ce qu'est Hadoop brièvement (traduit ci-dessous et garde dans la doc si trouve intéressant)"
+"GPT explique ce qu'est Hadoop brièvement (traduit ci-dessous et garde dans la doc si trouve intéressant)
+Et en quoi est-ce utilise d'utiliser apache Hadoop. Par rapport à la vidéo et aux exercices que j'ai fait cidessous"
 
 * Multiple computers at once to form a cluster
 * Easy to adjust the computing power when needed
@@ -174,7 +175,7 @@ curl -X PUT 127.0.0.1:9200/logs?pretty -H 'Content-type: application/json' -d '
 "mappings": {
     "properties": {
         "ip": {"type": "keyword"},
-        "dateTime": {"type": "date", "format": "dd/MM/yyyy:HH:mm:ss"},
+        "dateTime": {"type": "date", "format": "dd/MMM/yyyy:HH:mm:ss||epoch_millis"},
         "httpStatus": {"type": "keyword"},
         "url": {"type": "keyword"},
         "responseCode": {"type": "keyword"},
@@ -194,12 +195,52 @@ cp target/eswithmr-1.0-SNAPSHOT.jar .
 hadoop jar eswithmr-1.0-SNAPSHOT.jar access.log
 ```
 
-9.1 Mettre à jour Es-Hadoop en cas d'erreur
+9.1 Mettre à jour Es-Hadoop dans le fichier `pom.xml` en cas d'erreur 
+Mettre la dernière version (voir [site Elasticsearch](https://www.elastic.co/guide/en/elasticsearch/hadoop/current/install.html))
 ```bash
+Modifier 
+        <dependency>
+            <groupId>org.elasticsearch</groupId>
+            <artifactId>elasticsearch-hadoop</artifactId>
+            <version>8.9.0</version>
+        </dependency>
+```
+
+9.2 Refaire un `mvn clean package`
+
+9.3 Et `hadoop jar target/eswithmr-1.0-SNAPSHOT.jar access.log` devrait fonctionner
 
 
+10. Afficher "GPT ??"
+```bash
+curl 127.0.0.1:9200/_cat/indices?v
+```
 
+## Afficher les résultats sur Kibana
+http://127.0.0.1:5601
 
+11. Créer une data view
+
+Management > Kibana > Data Views > Create data view
+Name : log  
+Index Pattern : log*  
+Timestamp field :  dateTime  
+
+12. Visualiser 
+
+## Analytics > Discover
+
+Et mettre choisir en haut à droite dans le calendrier la date que l'on veut (ici 16 May 2015)
+
+On peut ajouter à gauche ce que l'on souhaite. Ici :  
+* httpStatus
+* size
+* url
+
+## On peut mettre un filtre
+
+Dans le champ de recherche ajouter size >= 5000000
+Et on peut sélectionner l'intervalle (en haut à gauche) ici : par heure  
 
 
 
