@@ -99,10 +99,103 @@ Le retour doit être false "GPT explique pourquoi brièvement comme d'habitude"
 
 
 # Vidéo 8 : Elasticsearch And Apache Hadoop
-"GPT explique ce qu'est Hadoop brièvement"
+"GPT explique ce qu'est Hadoop brièvement (traduit ci-dessous et garde dans la doc si trouve intéressant)"
+
+* Multiple computers at once to form a cluster
+* Easy to adjust the computing power when needed
+* Easily and felxibly expand storage capacity
+* Replicas chunks of data and distributes them on separate hardware
 
 
+1. Vérifier si java est bien installé
+```bash
+java --version
+```
 
+2. Ajouter un utiliser hadoop
+```bash
+sudo adduser hadoop
+sudo usermod -aG sudo hadoop
+
+3. Pour changer d'utilisateur
+```bash
+su - hadoop
+```
+
+4. Télécharger hadoop et le déplacer dans le répertoire local et mettre les droits
+```bash
+wget https://archive.apache.org/dist/hadoop/common/hadoop-3.3.4/hadoop-3.3.4.tar.gz
+tar -xvzf hadoop-3.3.4.tar.gz
+sudo mv hadoop-3.3.4 /usr/local/hadoop
+sudo chown -R hadoop:hadoop /usr/local/hadoop
+```
+
+5. Changer le `.bashrc`
+```bash
+nano ~/.bashrc
+```
+
+Et ajouter tout à la fin :  
+```bash
+export HADOOP_HOME=/usr/local/hadoop
+export HADOOP_INSTALL=$HADOOP_HOME
+export HADOOP_MAPRED_HOME=$HADOOP_HOME
+export HADOOP_COMMON_HOME=$HADOOP_HOME
+export HADOOP_HDFS_HOME=$HADOOP_HOME
+export YARN_HOME=$HADOOP_HOME
+export HADOOP_COMMON_LIB_NATIVE_DIR=$HADOOP_HOME/lib/native
+export PATH=$PATH:$HADOOP_HOME/sbin:$HADOOP_HOME/bin
+export HADOOP_OPTS="-Djava.library.path=$HADOOP_HOME/lib/native"
+```
+
+Appliquer les changements
+```bash
+source ~/.bashrc
+
+6. Installer javac et "GPT complète"
+```bash
+sudo apt install default-jdk
+which javac # /usr/bin/javac
+readlink -f $(which javac) # /usr/lib/jvm/java-21-openjdk-amd64/bin/javac
+# Copier le résultat jusque "amd64" pour le mettre dans le fichier de l'étape d'après
+```
+
+7. Modifier le fichier `hadoop-env.sh`
+```bash
+sudo nano $HADOOP_HOME/etc/hadoop/hadoop-env.sh
+# Ajouter à la ligne export JAVA_HOME=
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64/
+```
+
+8. Créer le mapping "GPT reformule/ajoute"
+```bash
+curl -X PUT 127.0.0.1:9200/logs?pretty -H 'Content-type: application/json' -d '
+{
+"mappings": {
+    "properties": {
+        "ip": {"type": "keyword"},
+        "dateTime": {"type": "date", "format": "dd/MM/yyyy:HH:mm:ss"},
+        "httpStatus": {"type": "keyword"},
+        "url": {"type": "keyword"},
+        "responseCode": {"type": "keyword"},
+        "size": {"type": "integer"}
+    }
+}
+}'
+```
+
+9. Installer git et clone un fichier "GPT complète"
+```bash
+git clone https://github.com/coralogix-resources/elasticsearch-with-hadoop-mr-lesson.git
+sudo apt install maven
+mvn clean package
+wget https://raw.githubusercontent.com/linuxacademy/content-elastic-log-samples/master/access.log
+cp target/eswithmr-1.0-SNAPSHOT.jar .
+hadoop jar eswithmr-1.0-SNAPSHOT.jar access.log
+```
+
+9.1 Mettre à jour Es-Hadoop en cas d'erreur
+```bash
 
 
 
