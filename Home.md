@@ -6,7 +6,7 @@
 | Mardi 11  | 8h35 - 12h50      | 13h25 - 16h00             |
 | Mercredi 12| Absent           |                           |
 | Jeudi 13  | Jour TFE          | Jour TFE                  |
-| Vendredi 14| 8h35 - 12h55     | APM Pédagogique (17h50)   |
+| Vendredi 14| 8h35 - 12h55     | APM Pédagogique (projet transversal) (17h50)|
 
 ## Semaine du 17 au 21 février 2025
 | Jour      | Matinée           | Après-midi                |
@@ -15,7 +15,7 @@
 | Mardi 18  | 8h30 - 12h45      | 13h25 - 16h40             |
 | Mercredi 19| 8h30 - 12h55     | 13h35 - 15h55             |
 | Jeudi 20  | Jour TFE          | Jour TFE                  |
-| Vendredi 21| 8h30 -           |       - 16h20             |
+| Vendredi 21| 8h30             | APM Pédagogique (projet transversal) (16h20)|
 
 ## Semaine du 24 au 28 février 2025
 | Jour      | Matinée           | Après-midi                |
