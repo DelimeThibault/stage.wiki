@@ -20,7 +20,7 @@
 ## Semaine du 24 au 28 février 2025
 | Jour      | Matinée           | Après-midi                |
 |-----------|-------------------|---------------------------|
-| Lundi 24  |                   |                           |
+| Lundi 24  | 8h30 -            |                           |
 | Mardi 25  |                   |                           |
 | Mercredi 26| Jour TFE         | Jour TFE                  |
 | Jeudi 27  |                   |                           |
