@@ -21,8 +21,8 @@
 | Jour      | Matinée           | Après-midi                |
 |-----------|-------------------|---------------------------|
 | Lundi 24  | 8h30 - 12h20      | 13h10 - 16h50             |
-| Mardi 25  |                   |                           |
-| Mercredi 26| Jour TFE         | Jour TFE                  |
+| Mardi 25  | 8h30 - 13h00      | APM TFE                   |
+| Mercredi 26 |                 | APM TFE                   |
 | Jeudi 27  |                   |                           |
-| Vendredi 28|                  |                           |
+| Vendredi 28 |                 |                           |
 
