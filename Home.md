@@ -22,7 +22,7 @@
 |-----------|-------------------|---------------------------|
 | Lundi 24  | 8h30 - 12h20      | 13h10 - 16h50             |
 | Mardi 25  | 8h30 - 13h00      | APM TFE                   |
-| Mercredi 26 |                 | APM TFE                   |
+| Mercredi 26 | 8h30 - 12h30    | APM TFE                   |
 | Jeudi 27  |                   |                           |
 | Vendredi 28 |                 |                           |
 
