@@ -4,7 +4,7 @@
 |-----------|----------------|---------------|
 | Lundi 10  | 8h30 - 13h15   | 13h50 - 17h10 |
 | Mardi 11  | 8h35 - 12h50   | 13h25 - 16h00 |
-| Mercredi 12 | Absent       |               |
+| Mercredi 12 | Absent       | Absent        |
 | Jeudi 13  | Jour TFE       | Jour TFE      |
 | Vendredi 14 | 8h35 - 12h55 | APM Pédagogique (Projet Transversal) (17h50) |
 
