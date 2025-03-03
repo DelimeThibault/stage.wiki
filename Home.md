@@ -29,7 +29,7 @@
 ## Semaine du 03 au 07 mars 2025
 | Jour      | Matinée           | Après-midi                |
 |-----------|-------------------|---------------------------|
-| Lundi 03  | 8h40 -            |                           |
+| Lundi 03  | 8h40 - 12h55      | 13h25 -                   |
 | Mardi 04  |                   |                           |
 | Mercredi 05 | Jour TFE        | Jour TFE                  |
 | Jeudi 06  |                   |                           |
