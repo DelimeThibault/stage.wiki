@@ -26,3 +26,11 @@
 | Jeudi 27  | 8h30 - 12h40      | 13h10 - 16h30             |
 | Vendredi 28 | 8h30 - 12h45    | 13h15 - 16h35             |
 
+## Semaine du 03 au 07 mars 2025
+| Jour      | Matinée           | Après-midi                |
+|-----------|-------------------|---------------------------|
+| Lundi 03  | 8h40 -            |                           |
+| Mardi 04  |                   |                           |
+| Mercredi 05 | Jour TFE        | Jour TFE                  |
+| Jeudi 06  |                   |                           |
+| Vendredi 07 |                 |                           |
