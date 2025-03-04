@@ -30,7 +30,7 @@
 | Jour      | Matinée           | Après-midi                |
 |-----------|-------------------|---------------------------|
 | Lundi 03  | 8h40 - 12h55      | 13h25 - 16h30             |
-| Mardi 04  | 8h30 -            |                           |
+| Mardi 04  | 8h30 - 12h45      | 13h45 -              |
 | Mercredi 05 | Jour TFE        | Jour TFE                  |
 | Jeudi 06  |                   |                           |
 | Vendredi 07 |                 |                           |
