@@ -29,12 +29,17 @@
 | **USB 3.0 / 3.1 Gen 1 (Type-A, Type-C)** | Stockage externe | 625 Mo/s |
 | **USB 3.2 Gen 2x2 (Type-C)** | Stockage externe | 2,5 Go/s       |
 | **Thunderbolt 3 / 4** | Stockage externe | 5 Go/s                |
-| **Carte SD vitesse standard** | Carte mémoire | 12,5 Mo/s        |
-| **Carte SD haute vitesse** | Carte mémoire | 25 Mo/s             |
-| **Carte SD UHS-I** | Carte mémoire | 104 Mo/s                    |
-| **Carte SD UHS-II** | Carte mémoire | 312 Mo/s                   |
-| **Carte SD UHS-III** | Carte mémoire | 624 Mo/s                  |
-| **Carte SD Express (SD EX)** | Carte mémoire | 3940 Mo/s         |
+
+# Vitesse Lecture/Écriture – Cartes SD
+
+
+| **Type de Carte SD**                   | **Vitesse de lecture** | **Vitesse d'écriture** |
+|----------------------------------------|------------------------|------------------------|
+| **Carte SD SDSC/SDHC (High Speed)**    | 25 MB/s                | 25 MB/s                |
+| **Carte SDXC UHS-I**                   | 104 MB/s               | 104 MB/s               |
+| **Carte SDXC UHS-II**                  | 312 MB/s               | 312 MB/s               |
+| **Carte SDXC UHS-III**                 | 624 MB/s               | 624 MB/s               |
+| **Carte SD Express**                   | 985 MB/s               | 450 MB/s               |
 
 ## 2. Explication des interfaces
 
