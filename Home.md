@@ -33,4 +33,4 @@
 | Mardi 04  | 8h30 - 12h45      | 13h15 - 16h30             |
 | Mercredi 05 | Jour TFE        | Jour TFE                  |
 | Jeudi 06  | 8h30 - 12h45      | 13h15 - 16h50             |
-| Vendredi 07 | 8h30 - 12h20    | 12h50 -                   |
+| Vendredi 07 | 8h30 - 12h20    | 12h50 - 15h40             |
