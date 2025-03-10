@@ -1,7 +1,3 @@
-# Lexique IT
-
-
-
 ### **RFID (Radio Frequency Identification)**
 - **RFID** est une technologie utilisée pour identifier et suivre des objets à l'aide de radiofréquences. Elle se compose de deux parties principales : les étiquettes RFID (ou tags) et les lecteurs RFID. Les étiquettes contiennent des informations d'identification et peuvent être lues par les lecteurs sans nécessiter de contact physique.
 - **Applications** : RFID est utilisé dans divers secteurs tels que la gestion des stocks, le suivi des actifs, le contrôle d'accès, et la logistique pour améliorer l'efficacité et la précision des opérations.
