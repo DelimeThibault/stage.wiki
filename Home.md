@@ -38,7 +38,7 @@
 ## Semaine du 10 au 14 mars 2025
 | Jour      | Matinée           | Après-midi                |
 |-----------|-------------------|---------------------------|
-| Lundi 10  | 8h35 -            |                           |
+| Lundi 10  | 8h35 - 12h30      | 13h00 -                   |
 | Mardi 11  |                   |                           |
 | Mercredi 12 | Jour TFE        | Jour TFE                  |
 | Jeudi 13  |                   |                           |
