@@ -34,3 +34,12 @@
 | Mercredi 05 | Jour TFE        | Jour TFE                  |
 | Jeudi 06  | 8h30 - 12h45      | 13h15 - 16h50             |
 | Vendredi 07 | 8h30 - 12h20    | 12h50 - 15h40             |
+
+## Semaine du 10 au 14 mars 2025
+| Jour      | Matinée           | Après-midi                |
+|-----------|-------------------|---------------------------|
+| Lundi 10  | 8h35 -            |                           |
+| Mardi 11  |                   |                           |
+| Mercredi 12 | Jour TFE        | Jour TFE                  |
+| Jeudi 13  |                   |                           |
+| Vendredi 14 |                 |                           |
