@@ -1,0 +1,32 @@
+### Tableau des Connexions
+
+| **Source**       | **Port Source** | **Câble** | **Destination**     | **Port Destination** | **Interface Serveur** |
+|-----------------|-----------------|-----------|---------------------|----------------------|-----------------------|
+| Pare-feu (FW)   | Port 1 (WAN)    | WAN         | Internet            | -                    | -                     |
+| Pare-feu (FW)   | Port 2 (LAN)    | FW         | SwL3                | Port 1               | -                     |
+| SwL3            | Port 2          | L1        | S_10Gb              | OOB Port               | -              |
+| S_10Gb          | Port 1         | D1        | Srv1                | enp65s0f0            | Data                  |
+| S_10Gb          | Port 2         | D2        | Srv2                | enp65s0f0            | Data                  |
+| S_10Gb          | Port 3         | D3        | Srv3                | enp65s0f0            | Data                  |
+| SwL3            | Port 3          | M1        | Srv1                | enp8s0f0             | MGT                   |
+| SwL3            | Port 4          | M2        | Srv2                | enp8s0f0             | MGT                   |
+| SwL3            | Port 5          | M3        | Srv3                | enp8s0f0             | MGT                   |
+| SwL3            | Port 6          | T1        | Srv1                | enp8s0f1             | Trunk                 |
+| SwL3            | Port 7          | T2        | Srv2                | enp8s0f1             | Trunk                 |
+| SwL3            | Port 8          | T3        | Srv3                | enp8s0f1             | Trunk                 |
+
+### Explications
+
+- **Pare-feu Palo Alto PA-3020 (FW)** :
+  - **Port 1 (WAN)** : Connecté à Internet. Ce port sert de point d'entrée pour le trafic externe.
+  - **Port 2 (LAN)** : Connecté au port 1 du switch de couche 3 (SwL3). Ce port sert de point d'entrée pour le trafic interne.
+
+- **Switch de couche 3 (SwL3)** :
+  - **Port 1** : Connecté au port LAN du pare-feu (FW).
+  - **Port 2** : Connecté au port OOB du switch 10Gb (S_10Gb) pour gérer le trafic de données (câble L1).
+  - **Ports 3-5** : Connectés aux interfaces de gestion (MGT) des serveurs (Srv1, Srv2, Srv3) via `enp8s0f0` (câbles M1, M2, M3).
+  - **Ports 6-8** : Connectés aux interfaces de trunk des serveurs (Srv1, Srv2, Srv3) via `enp8s0f1` (câbles T1, T2, T3).
+
+- **Switch 10Gb (S_10Gb)** :
+  - **OOB Port** : Connecté au port 2 du switch de couche 3 (SwL3) pour gérer le trafic de données (câble L1).
+  - **Ports 1-3** : Connectés aux interfaces de données (Data) des serveurs (Srv1, Srv2, Srv3) via `enp65s0f0` (câbles D1, D2, D3).
