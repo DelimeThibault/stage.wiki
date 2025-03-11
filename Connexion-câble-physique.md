@@ -30,3 +30,17 @@
 - **Switch 10Gb (S_10Gb)** :
   - **OOB Port** : Connecté au port 2 du switch de couche 3 (SwL3) pour gérer le trafic de données (câble L1).
   - **Ports 1-3** : Connectés aux interfaces de données (Data) des serveurs (Srv1, Srv2, Srv3) via `enp65s0f0` (câbles D1, D2, D3).
+
+Voici le tableau des connexions électriques mis à jour avec les nouvelles désignations pour les prises d'alimentation :
+
+### Tableau des Connexions Électriques
+
+| **Appareil**      | **Prise PDU** | **Câble d'Alimentation** |
+|-------------------|---------------|--------------------------|
+| PDU (PW0)         | Prise 0       | Câble PW0                |
+| Serveur 1 (Srv1) | Prise 1       | Câble PW1                |
+| Serveur 2 (Srv2) | Prise 2       | Câble PW2                |
+| Serveur 3 (Srv3) | Prise 3       | Câble PW3                |
+| Switch L3 (SwL3) | Prise 4       | Câble PW4                |
+| Switch 10Gb (S_10Gb) | Prise 5     | Câble PW5                |
+| Pare-feu (FW)    | Prise 6       | Câble PW6                |
