@@ -44,3 +44,47 @@ Voici le tableau des connexions électriques mis à jour avec les nouvelles dés
 | Switch L3 (SwL3) | Prise 4       | Câble PW4                |
 | Switch 10Gb (S_10Gb) | Prise 5     | Câble PW5                |
 | Pare-feu (FW)    | Prise 6       | Câble PW6                |
+
+### **Plages d'adresses IP utilisées :**
+- **Réseau Management (MGT - 1GbE)** : `192.168.1.0/24`
+- **Réseau Trunk (VLANs - 1GbE)** : `192.168.2.0/24`
+- **Réseau Data (10GbE)** : `10.10.0.0/24`
+- **Réseau Proxmox / VM Bridge** : `192.168.100.0/24`
+- **Réseau OOB (Out-of-Band pour le switch 10Gb)** : `192.168.40.0/24`
+
+---
+
+### **Adressage des équipements**
+| **Équipement** | **Interface** | **IP** | **Réseau** |
+|--------------|--------------|--------|----------|
+| **Pare-feu (FW)** | Port 2 (LAN) | `192.168.1.1` | Management |
+| **Switch L3 (SwL3)** | VLAN Management | `192.168.1.254` | Management |
+| **Switch L3 (SwL3)** | VLAN Trunk | `192.168.2.254` | Trunk |
+| **Switch L3 (SwL3)** | VLAN Data | `10.10.0.254` | Data |
+| **Switch 10Gb (S_10Gb)** | OOB Port | `192.168.40.1` | OOB |
+| **Srv1** | `enp8s0f0` | `192.168.1.11` | Management |
+| **Srv1** | `enp8s0f1` | `192.168.2.11` | Trunk |
+| **Srv1** | `enp65s0f0` | `10.10.0.11` | Data |
+| **Srv2** | `enp8s0f0` | `192.168.1.12` | Management |
+| **Srv2** | `enp8s0f1` | `192.168.2.12` | Trunk |
+| **Srv2** | `enp65s0f0` | `10.10.0.12` | Data |
+| **Srv3** | `enp8s0f0` | `192.168.1.13` | Management |
+| **Srv3** | `enp8s0f1` | `192.168.2.13` | Trunk |
+| **Srv3** | `enp65s0f0` | `10.10.0.13` | Data |
+
+---
+
+### **Configuration des VLANs sur le Switch L3 (SwL3)**
+- **VLAN 10** : Management (`192.168.1.0/24`) → Ports `3,4,5` (MGT des serveurs)
+- **VLAN 20** : Trunk (`192.168.2.0/24`) → Ports `6,7,8` (Trunk des serveurs)
+- **VLAN 30** : Data (`10.10.0.0/24`) → Port `2` (liaison avec switch 10Gb)
+- **VLAN 40** : OOB (`192.168.40.0/24`) → Liaison avec `S_10Gb OOB Port`
+
+---
+
+### **Routage**
+- **Par défaut** : Route vers `192.168.1.1` (pare-feu) pour les accès extérieurs.
+- **Routes internes** :
+  - `192.168.1.0/24` (MGT) accessible directement via SwL3.
+  - `192.168.2.0/24` (Trunk) routé en interne.
+  - `10.10.0.0/24` (Data) routé via SwL3 et S_10Gb.
