@@ -1,19 +1,19 @@
 ### Tableau des Connexions
 
 | **Source**       | **Port Source** | **Câble** | **Destination**     | **Port Destination** | **Interface Serveur** |
-|-----------------|-----------------|-----------|---------------------|----------------------|-----------------------|
-| Pare-feu (FW)   | Port 1 (WAN)    | WAN         | Internet            | -                    | -                     |
+|-----------------|-----------------|-----------|---------------------|----------------------|------------------------|
+| Pare-feu (FW)   | Port 1 (WAN)    | WAN         | Internet            | -                    | -                    |
 | Pare-feu (FW)   | Port 2 (LAN)    | FW         | SwL3                | Port 1               | -                     |
-| SwL3            | Port 2          | L1        | S_10Gb              | OOB Port               | -              |
-| S_10Gb          | Port 1         | D1        | Srv1                | enp65s0f0            | Data                  |
-| S_10Gb          | Port 2         | D2        | Srv2                | enp65s0f0            | Data                  |
-| S_10Gb          | Port 3         | D3        | Srv3                | enp65s0f0            | Data                  |
-| SwL3            | Port 3          | M1        | Srv1                | enp8s0f0             | MGT                   |
-| SwL3            | Port 4          | M2        | Srv2                | enp8s0f0             | MGT                   |
-| SwL3            | Port 5          | M3        | Srv3                | enp8s0f0             | MGT                   |
+| SwL3            | Port 2          | L1        | S_10Gb              | OOB Port               | -                    |
+| SwL3            | Port 3          | M1        | Srv1                | enp8s0f0             | MGT                    |
+| SwL3            | Port 4          | M2        | Srv2                | enp8s0f0             | MGT                    |
+| SwL3            | Port 5          | M3        | Srv3                | enp8s0f0             | MGT                    |
 | SwL3            | Port 6          | T1        | Srv1                | enp8s0f1             | Trunk                 |
 | SwL3            | Port 7          | T2        | Srv2                | enp8s0f1             | Trunk                 |
 | SwL3            | Port 8          | T3        | Srv3                | enp8s0f1             | Trunk                 |
+| S_10Gb          | Port 1         | D1        | Srv1                | enp65s0f0            | Data                  |
+| S_10Gb          | Port 2         | D2        | Srv2                | enp65s0f0            | Data                  |
+| S_10Gb          | Port 3         | D3        | Srv3                | enp65s0f0            | Data                  |
 
 ### Explications
 
