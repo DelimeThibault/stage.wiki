@@ -39,10 +39,10 @@
 | Jour      | Matinée           | Après-midi                |
 |-----------|-------------------|---------------------------|
 | Lundi 10  | 8h35 - 12h30      | 13h00 - 17h00             |
-| Mardi 11  | 8h35 -      |                           |
-| Mercredi 12 | Jour TFE        | Jour TFE                  |
+| Mardi 11  | 8h35 - 12h30      | 13h10 - 16h45             |
+| Mercredi 12 |                 |                           |
 | Jeudi 13  |                   |                           |
-| Vendredi 14 |                 |                           |
+| Vendredi 14 | Jour TFE        | Jour TFE                  |
 
 ## Semaine du 17 au 21 mars 2025
 | Jour      | Matinée           | Après-midi                |
@@ -50,5 +50,5 @@
 | Lundi 17  |                   |                           |
 | Mardi 18  |                   |                           |
 | Mercredi 19 |                 |                           |
-| Jeudi 20  | Jour TFE ?          | Jour TFE ?              |
+| Jeudi 20  | Jour TFE          | Jour TFE                  |
 | Vendredi 21 |                 | APM Pédagogique (Projet Transversal) (  h  ) |
