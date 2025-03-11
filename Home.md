@@ -39,7 +39,7 @@
 | Jour      | Matinée           | Après-midi                |
 |-----------|-------------------|---------------------------|
 | Lundi 10  | 8h35 - 12h30      | 13h00 - 17h00             |
-| Mardi 11  |                   |                           |
+| Mardi 11  | 8h35 -      |                           |
 | Mercredi 12 | Jour TFE        | Jour TFE                  |
 | Jeudi 13  |                   |                           |
 | Vendredi 14 |                 |                           |
