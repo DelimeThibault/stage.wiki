@@ -2,6 +2,8 @@
 - **RFID** est une technologie utilisée pour identifier et suivre des objets à l'aide de radiofréquences. Elle se compose de deux parties principales : les étiquettes RFID (ou tags) et les lecteurs RFID. Les étiquettes contiennent des informations d'identification et peuvent être lues par les lecteurs sans nécessiter de contact physique.
 - **Applications** : RFID est utilisé dans divers secteurs tels que la gestion des stocks, le suivi des actifs, le contrôle d'accès, et la logistique pour améliorer l'efficacité et la précision des opérations.
 
+---
+
 ### **PDU (Power Distribution Unit)**
 - Une **PDU** est un dispositif utilisé pour distribuer l'alimentation électrique, souvent dans des environnements de centres de données ou des installations réseau. Elle permet de fournir de l'électricité à plusieurs appareils à partir d'une seule source d'alimentation.
 - **Types de PDU** :
@@ -9,3 +11,31 @@
   - **Metered PDU** : Inclut des fonctionnalités de surveillance de la consommation d'énergie.
   - **Switched PDU** : Permet de contrôler à distance l'alimentation des prises individuelles.
   - **Monitored PDU** : Offre des capacités de surveillance à distance de l'état de l'alimentation et des mesures environnementales.
+
+---
+
+### **AAA (Authentification, Autorisation, Traçabilité)**
+- **AAA** est un protocole utilisé pour gérer l'accès aux ressources réseau. Il se compose de trois fonctions principales :
+  - **Authentification** : Vérifie l'identité des utilisateurs avant de leur accorder l'accès au réseau.
+  - **Autorisation** : Détermine les ressources et services auxquels un utilisateur authentifié peut accéder.
+  - **Traçabilité** : Enregistre les activités des utilisateurs pour des raisons de sécurité et de gestion.
+
+---
+
+### **MTU (Maximum Transmission Unit)**
+- L'**unité de transmission maximale (MTU)** correspond à la taille, en octets, du plus grand paquet IP possible, englobant les en-têtes IP, les en-têtes de protocole de couche 4 et les données de couche 4 pouvant figurer dans une trame Ethernet.
+
+---
+ 
+### **Hub L0**
+- **Description** : Dispositif passif qui relaie le signal sans distinction.
+- **Exemple** : Multiplexeur optique.
+
+### **Hub L1**
+- **Description** : Répéteur simple qui envoie les données à tous les ports, sans gestion des adresses.
+
+### **Hub L2**
+- **Description** : Fonctionne comme un switch en dirigeant les données en fonction des adresses MAC, améliorant ainsi l'efficacité du réseau.
+
+---
+
