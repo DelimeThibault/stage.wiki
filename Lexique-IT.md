@@ -14,7 +14,7 @@
 
 ---
 
-### **AAA (Authentification, Autorisation, Traçabilité)**
+### **AAA (Authentication, Authorization, Accounting)**
 - **AAA** est un protocole utilisé pour gérer l'accès aux ressources réseau. Il se compose de trois fonctions principales :
   - **Authentification** : Vérifie l'identité des utilisateurs avant de leur accorder l'accès au réseau.
   - **Autorisation** : Détermine les ressources et services auxquels un utilisateur authentifié peut accéder.
