@@ -40,14 +40,14 @@
 |-----------|-------------------|---------------------------|
 | Lundi 10  | 8h35 - 12h30      | 13h00 - 17h00             |
 | Mardi 11  | 8h35 - 12h30      | 13h10 - 16h45             |
-| Mercredi 12 |                 |                           |
-| Jeudi 13  |                   |                           |
+| Mercredi 12 | 8h30 - 12h30    | 13h00 - 16h30             |
+| Jeudi 13  | 8h30 - 12h30      | 13h00 - 16h30             |
 | Vendredi 14 | Jour TFE        | Jour TFE                  |
 
 ## Semaine du 17 au 21 mars 2025
 | Jour      | Matinée           | Après-midi                |
 |-----------|-------------------|---------------------------|
-| Lundi 17  |                   |                           |
+| Lundi 17  | 8h30 - 12h45      | 13h15 - 16h30             |
 | Mardi 18  |                   |                           |
 | Mercredi 19 |                 |                           |
 | Jeudi 20  | Jour TFE          | Jour TFE                  |
