@@ -39,3 +39,8 @@
 
 ---
 
+### **SFP (Small Form-factor Pluggable)**
+- **SFP** est un module d'interface réseau compact et hot-pluggable utilisé pour les applications de télécommunication et de communication de données. Il supporte divers standards de communication tels que SONET, Gigabit Ethernet, Fibre Channel, et PON. Les débits typiques initiaux étaient de 1 Gbit/s pour Ethernet et jusqu'à 4 Gbit/s pour Fibre Channel.
+
+### **SFP+**
+- **SFP+** est une version améliorée de SFP, supportant des débits allant jusqu'à 16 Gbit/s. Il est utilisé pour des applications telles que 8 Gbit/s Fibre Channel, 10 Gigabit Ethernet, et Optical Transport Network standard OTU2. SFP+ permet également des connexions directes sans transceivers dédiés.
