@@ -48,7 +48,7 @@
 | Jour      | Matinée           | Après-midi                |
 |-----------|-------------------|---------------------------|
 | Lundi 17  | 8h30 - 12h45      | 13h15 - 16h30             |
-| Mardi 18  |                   |                           |
+| Mardi 18  | 8h30 - 12h30      | 13h05 - 16h35             |
 | Mercredi 19 |                 |                           |
 | Jeudi 20  | Jour TFE          | Jour TFE                  |
 | Vendredi 21 |                 | APM Pédagogique (Projet Transversal) (  h  ) |
