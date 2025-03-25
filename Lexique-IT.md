@@ -44,3 +44,11 @@
 
 ### **SFP+**
 - **SFP+** est une version améliorée de SFP, supportant des débits allant jusqu'à 16 Gbit/s. Il est utilisé pour des applications telles que 8 Gbit/s Fibre Channel, 10 Gigabit Ethernet, et Optical Transport Network standard OTU2. SFP+ permet également des connexions directes sans transceivers dédiés.
+
+--- 
+
+PXE (Preboot Execution Environment) : Permet à un ordinateur de démarrer à partir d'un réseau et non un disque dur pour installer des systèmes d'exploitation ou des configurations.
+
+WoL (Wake-on-LAN) : Permet de démarrer un ordinateur à distance via le réseau en envoyant un "paquet magique" à son adresse MAC.
+
+SCCM (System Center Configuration Manager) : Outil de gestion de Microsoft pour déployer des logiciels, des mises à jour, et gérer les configurations de sécurité sur de grandes flottes d'ordinateurs et de serveurs.
