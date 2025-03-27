@@ -47,8 +47,24 @@
 
 --- 
 
-PXE (Preboot Execution Environment) : Permet à un ordinateur de démarrer à partir d'un réseau et non un disque dur pour installer des systèmes d'exploitation ou des configurations.
+### **PXE**
+* PXE (Preboot Execution Environment) : Permet à un ordinateur de démarrer à partir d'un réseau et non un disque dur pour installer des systèmes d'exploitation ou des configurations.
 
-WoL (Wake-on-LAN) : Permet de démarrer un ordinateur à distance via le réseau en envoyant un "paquet magique" à son adresse MAC.
+### **WoL**
+* WoL (Wake-on-LAN) : Permet de démarrer un ordinateur à distance via le réseau en envoyant un "paquet magique" à son adresse MAC.
 
-SCCM (System Center Configuration Manager) : Outil de gestion de Microsoft pour déployer des logiciels, des mises à jour, et gérer les configurations de sécurité sur de grandes flottes d'ordinateurs et de serveurs.
+### **SCCM**
+* SCCM (System Center Configuration Manager) : Outil de gestion de Microsoft pour déployer des logiciels, des mises à jour, et gérer les configurations de sécurité sur de grandes flottes d'ordinateurs et de serveurs.
+
+--- 
+
+### **Câble Droit**
+* Pour un câble droit, les fils sont disposés dans le même ordre à chaque extrémité du câble. (RJ45)
+Utilisé principalement pour connecter des dispositifs différents, comme un ordinateur à un switch ou un routeur
+
+### **Câble Croisé**
+* Pour un câble croisé, les fils sont disposés différemment à chaque extrémité du câble (RJ45), suivant les normes T568A et T568B. 
+Utilisé pour connecter des dispositifs similaires, comme deux ordinateurs entre eux ou deux switches
+
+--- 
+
