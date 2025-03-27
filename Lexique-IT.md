@@ -68,3 +68,14 @@ Utilisé pour connecter des dispositifs similaires, comme deux ordinateurs entre
 
 --- 
 
+Un port MDIX (Medium Dependent Interface Crossover) est une version de l'interface MDI (Medium Dependent Interface) qui permet la connexion entre des dispositifs similaires. Voici les points clés concernant les ports MDIX :
+
+Fonctionnement :
+
+Les ports MDIX sont conçus pour permettre la connexion directe entre deux dispositifs réseau similaires, comme deux switches ou deux ordinateurs, sans avoir besoin d'un câble croisé[6](https://www.techtarget.com/searchnetworking/definition/MDI-MDIX)[7](https://community.fs.com/article/mdi-vs-mdix-and-auto-mdimdix-basis.html).
+Utilisation :
+
+Les ports MDIX sont généralement trouvés sur les switches, hubs, et certains routeurs. Ils permettent l'utilisation d'un câble droit (straight-through) pour connecter ces dispositifs entre eux, simplifiant ainsi la gestion des câbles[8](https://en.wikipedia.org/wiki/Medium-dependent_interface)[9](https://www.versitron.com/blogs/post/auto-mdi-mdix-detailed-overview).
+Auto MDI/MDIX :
+
+De nombreux dispositifs réseau modernes sont équipés de la fonctionnalité Auto MDI/MDIX, qui détecte automatiquement le type de câble utilisé (droit ou croisé) et ajuste la configuration du port en conséquence. Cela élimine le besoin de choisir manuellement le bon type de câble[10](https://www.cbtnuggets.com/blog/technology/networking/what-is-mdi-x)[11](https://ascentoptics.com/blog/how-does-auto-mdi-mdix-facilitate-efficient-networking/).
