@@ -38,7 +38,7 @@ L'**unité de transmission maximale (MTU)** correspond à la taille, en octets, 
 ## Hubs
 
 ### Hub L0
-Dispositif passif qui relaie le signal sans distinction.  
+Dispositif passif qui relaie le signal sans distinction.
 **Exemple** : Multiplexeur optique.
 
 ### Hub L1
@@ -90,3 +90,18 @@ Les fils sont disposés différemment à chaque extrémité du câble (RJ45), su
 
 ### Auto MDI/MDIX
 - De nombreux dispositifs réseau modernes sont équipés de la fonctionnalité Auto MDI/MDIX, qui détecte automatiquement le type de câble utilisé (droit ou croisé) et ajuste la configuration du port en conséquence.
+
+---
+
+## SIEM : Security Information and Event Management
+Collecte de logs et analyse les événements de sécurité (typiquement ELK).
+
+---
+
+## ISCSI : Internet Small Computer System Interface
+Protocole de stockage en réseau qui permet de relier des serveurs, ordinateurs, périphériques de stockage via un réseau IP standard.
+
+---
+
+## POC : Proof of Concept
+Validation de principe, démonstration de faisabilité.
