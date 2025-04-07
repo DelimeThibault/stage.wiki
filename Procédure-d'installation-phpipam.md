@@ -2,7 +2,7 @@
 
 ## Installation des requierements 
 
-```
+```bash
 sudo apt-get update
 sudo apt-get upgrade
 sudo apt-get install apache2
@@ -23,7 +23,7 @@ sudo systemctl restart apache2
 
 ## Clone du répertoire git
 
-```
+```bash
 sudo git clone --recursive https://github.com/phpipam/phpipam.git /var/www/phpipam
 ``` 
 
@@ -34,7 +34,7 @@ sudo git clone --recursive https://github.com/phpipam/phpipam.git /var/www/phpip
 
 ## Mettre à jour le site apache
 
-```
+```bash
 sudo nano /etc/apache2/sites-available/000-default.conf
 ```
 ```conf
