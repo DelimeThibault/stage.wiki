@@ -105,3 +105,22 @@ Protocole de stockage en réseau qui permet de relier des serveurs, ordinateurs,
 
 ## POC : Proof of Concept
 Validation de principe, démonstration de faisabilité.
+
+---
+
+## IPAM (IP Address Management)
+
+### Description
+- **IPAM** est une méthode de gestion des adresses IP utilisées dans un réseau. Elle permet de planifier, suivre et gérer l'espace d'adressage IP de manière efficace.
+
+### Fonctions Principales
+- **Planification** : Allocation des adresses IP en fonction des besoins du réseau.
+- **Suivi** : Surveillance de l'utilisation des adresses IP pour éviter les conflits et les doublons.
+- **Gestion** : Automatisation des tâches liées à la gestion des adresses IP, comme la réservation et la libération d'adresses.
+
+### Avantages
+- Améliore l'efficacité de l'utilisation des adresses IP.
+- Réduit les risques de conflits d'adresses.
+- Facilite la gestion des réseaux complexes avec un grand nombre d'adresses IP.
+
+---
