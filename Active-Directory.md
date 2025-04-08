@@ -1,3 +1,5 @@
+[Playlist Youtube ](https://www.youtube.com/watch?v=qkk1lo93RpI&list=PLSuzYIVSEUT4VSB0m0NdiML2V0PDWQyAN&index=7&ab_channel=IT-Connect)
+
 # Qu'est-ce que l'Active Directory
 
 AD est un **annuaire** LDAP pour les OS Windows.  
