@@ -70,5 +70,4 @@ FLUSH PRIVILEGES;
 ```
 ## Connection dans la page web
 Username : Admin  
-Password : ipamadmin  
-New password : Test1234
+Password : ipamadmin
