@@ -246,7 +246,7 @@ Intérêt : Créer une base d'utilisateurs, pouvant être utilisé dans le cadre
 
 Un contrôleur de domaine avec ce rôle va être capable de localiser un objet dans l'ensemble de la forêt
 
-Le premier contrôleur de domain l'est par défaut
+Le premier contrôleur de domain l'est par défaut.  
 Minimum d'en avoir 2.
 
 * **Sur une forêt mono-domaine** : recommander d'activer ce rôle sur tous les contrôleurs de domaine
