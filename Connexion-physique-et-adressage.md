@@ -17,6 +17,7 @@
 | SwL3            | Port 9          | MGT FW    | FW                | MGT   | -   |
 | SwL3            | Port 10         | PDU       | PDU               | MGT   | -   |
 
+
 ### Explications
 
 - **Pare-feu Palo Alto PA-3020 (FW)** :
@@ -56,32 +57,36 @@
 
 ### Tableau Récapitulatif des Configurations
 
-| Device     | Interface       | VLAN  | Adresse IP        | Description                     |
+| Device     | Interface       | VLAN  | Adresse IP        | Description                  |
 |------------|-----------------|-------|-------------------|------------------------------|
-| FW          | Port 1 (WAN)        | N/A | N/A                | Connexion vers WAN       |
-| FW          | Port 2 (LAN)        | N/A | 192.168.100.254     | Connexion vers SwL3      |
-| **SwL3**     | Vlan10             | 10  | 192.168.10.254/24   |  Management VLAN         |
-| **SwL3**     | Vlan20             | 20  | 192.168.20.254/24  | VLAN 20                   |
-| **SwL3**     | Vlan30             | 30  | 192.168.30.254/24  | VLAN 30                   |
-| **SwL3**     | GigabitEthernet0/1 | 10  | 192.168.100.1   | Connexion au Firewall (LAN)|
-| **SwL3**     | GigabitEthernet0/2 | 10  | N/A              | Connexion OOB              |
+| FW          | Port 1 (WAN)        | N/A | DHCP             | Connexion vers WAN         |
+| FW          | Port 2 (LAN)        | N/A | 192.168.100.254     | Connexion vers SwL3     |
+| FW          | N/A                 | N/A | 10.8.0.1 (/24 )     | OpenVPN                 |
+| **SwL3**     | Vlan10             | 10  | 192.168.10.254/24   | Management VLAN         |
+| **SwL3**     | Vlan20             | 20  | 192.168.20.254/24  | VLAN                     |
+| **SwL3**     | Vlan30             | 30  | 192.168.30.254/24  | VLAN                     |
+| **SwL3**     | Vlan100            | 100 | 192.168.100.1/24   | VLAN                     |
+| **SwL3**     | GigabitEthernet0/1 | 100  | N/A            | Connexion au Firewall (LAN) |
+| **SwL3**     | GigabitEthernet0/2 | 10  | N/A              | Connexion Sw_10Gb OOB      |
 | **SwL3**     | GigabitEthernet0/3 | 10  | N/A              | Connexion MGT Srv1         |
 | **SwL3**     | GigabitEthernet0/4 | 10  | N/A              | Connexion MGT Srv2         |
 | **SwL3**     | GigabitEthernet0/5 | 10  | N/A              | Connexion MGT Srv3         |
-| **SwL3**     | GigabitEthernet0/6 | 20  | N/A              | Connexion Trunk Srv1       |
-| **SwL3**     | GigabitEthernet0/7 | 20  | N/A              | Connexion Trunk Srv2       |
-| **SwL3**     | GigabitEthernet0/8 | 20  | N/A              | Connexion Trunk Srv3       |
-| **SwL3**     | GigabitEthernet0/9 | 10  | N/A              | Connexion MGT au FW        |
-| **SwL3**     | GigabitEthernet0/10 | 10  | N/A             | Connexion au PDU           |
+| **SwL3**     | GigabitEthernet0/6 | TR  | N/A              | Connexion Trunk Srv1       |
+| **SwL3**     | GigabitEthernet0/7 | TR  | N/A              | Connexion Trunk Srv2       |
+| **SwL3**     | GigabitEthernet0/8 | TR  | N/A              | Connexion Trunk Srv3       |
+| **SwL3**     | GigabitEthernet0/9 | 10  | N/A              | Connexion console au FW    |
+| **SwL3**     | GigabitEthernet0/10 | 10  | N/A             | Connexion console au PDU   |
+| **SwL3**     | GigabitEthernet0/13 | 10  | N/A             | Connexion Vlan 10          |
+| **SwL3**     | GigabitEthernet0/13 | 20  | N/A             | Conenxion Vlan 20          |
+| **SwL3**     | GigabitEthernet0/13 | 30  | N/A             | Connexion Vlan 30          |
 | **Sw10Gb**   | TenGigabitEthernet1/0/1 | N/A  | N/A        | Connexion Data Srv1        |
 | **Sw10Gb**   | TenGigabitEthernet1/0/2 | N/A  | N/A        | Connexion Data Srv2        |
 | **Sw10Gb**   | TenGigabitEthernet1/0/3 | N/A  | N/A        | Connexion Data Srv3        |
-| **Sw10Gb**   | OOB                | N/A  | 192.168.10.98/24 | Connexion OOB au SwL3      |
+| **Sw10Gb**   | OOB                | N/A  | 192.168.10.98/24 | Connexion OOB au SwL3     |
 
 ---
 
 ## Routage
-- **Routes internes** :
-  - `192.168.10.0/24` (MGT) accessible directement via SwL3 (`192.168.10.254`).
-  - `192.168.20.0/24` (VLAN20) routé via SwL3 (`192.168.20.254`).
-  - `192.168.30.0/24` (VLAN30) routé via SwL3 (`192.168.30.254`).
+  - `192.168.10.0/24` (MGT) Gateway : (`192.168.10.254`).
+  - `192.168.20.0/24` (VLAN20) Gateway : (`192.168.20.254`).
+  - `192.168.30.0/24` (VLAN30) Gateway : (`192.168.30.254`).
