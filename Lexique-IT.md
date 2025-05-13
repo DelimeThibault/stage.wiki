@@ -124,3 +124,11 @@ Validation de principe, démonstration de faisabilité.
 - Facilite la gestion des réseaux complexes avec un grand nombre d'adresses IP.
 
 ---
+
+## CIA  
+Confidentiality, Integrity, Availability
+
+---
+
+## TPM (Trusted Platform Module)  
+Un microcontrôleur sécurisé qui stocke des clés cryptographiques et effectue des opérations de chiffrement pour protéger les données et assurer l'intégrité du système.
