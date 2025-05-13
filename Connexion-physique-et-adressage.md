@@ -61,8 +61,8 @@
 | FW          | Port 1 (WAN)        | N/A | N/A                | Connexion vers WAN       |
 | FW          | Port 2 (LAN)        | N/A | 192.168.100.254     | Connexion vers SwL3      |
 | **SwL3**     | Vlan10             | 10  | 192.168.10.254/24   |  Management VLAN         |
-| **SwL3**     | Vlan20             | 20  | 192.168.20.254/24  | Trunk VLAN                |
-| **SwL3**     | Vlan30             | 30  | 192.168.30.254/24  | Data VLAN                 |
+| **SwL3**     | Vlan20             | 20  | 192.168.20.254/24  | VLAN 20                   |
+| **SwL3**     | Vlan30             | 30  | 192.168.30.254/24  | VLAN 30                   |
 | **SwL3**     | GigabitEthernet0/1 | 10  | 192.168.100.1   | Connexion au Firewall (LAN)|
 | **SwL3**     | GigabitEthernet0/2 | 10  | N/A              | Connexion OOB              |
 | **SwL3**     | GigabitEthernet0/3 | 10  | N/A              | Connexion MGT Srv1         |
@@ -83,5 +83,5 @@
 ## Routage
 - **Routes internes** :
   - `192.168.10.0/24` (MGT) accessible directement via SwL3 (`192.168.10.254`).
-  - `192.168.20.0/24` (Trunk) routé en interne via SwL3 (`192.168.20.254`).
-  - `192.168.30.0/24` (Data) routé via SwL3 (`192.168.30.254`) et S_10Gb.
+  - `192.168.20.0/24` (VLAN20) routé via SwL3 (`192.168.20.254`).
+  - `192.168.30.0/24` (VLAN30) routé via SwL3 (`192.168.30.254`).
