@@ -132,3 +132,15 @@ Confidentiality, Integrity, Availability
 
 ## TPM (Trusted Platform Module)  
 Un microcontrôleur sécurisé qui stocke des clés cryptographiques et effectue des opérations de chiffrement pour protéger les données et assurer l'intégrité du système.
+
+---
+
+## MAMP
+Acronyme de MacOS, Apache, MySQL, PHP. Ensemble de logiciels formant une stack pour développer et tester des applications web localement sur un système MacOS. Utilisé pour simuler un serveur web.
+## WAMP 
+Acronyme de Windows, Apache, MySQL, PHP. Pile logicielle similaire à MAMP, mais conçue pour les systèmes Windows. Permet de créer un environnement de développement web local.
+## LAMP 
+Acronyme de Linux, Apache, MySQL, PHP. Pile logicielle open-source pour héberger et développer des applications web sur un serveur Linux. Largement utilisé pour les sites dynamiques.
+
+---
+
